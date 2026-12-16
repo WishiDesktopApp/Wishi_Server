@@ -1,0 +1,129 @@
+-- 1. USERS
+CREATE TABLE USERS (
+    user_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    name VARCHAR(100) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    birth_date DATE,
+    PRIMARY KEY (user_id)
+);
+
+-- 2. CATEGORY
+CREATE TABLE CATEGORY (
+    category_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    name VARCHAR(100) NOT NULL,
+    PRIMARY KEY (category_id)
+);
+
+-- 3. FRIENDSHIP
+CREATE TABLE FRIENDSHIP (
+    requester_id INT NOT NULL,
+    receiver_id INT NOT NULL,
+    status VARCHAR(30) NOT NULL,
+    requested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (requester_id, receiver_id),
+    FOREIGN KEY (requester_id) REFERENCES USERS (user_id),
+    FOREIGN KEY (receiver_id) REFERENCES USERS (user_id)
+);
+
+-- 4. ITEM
+CREATE TABLE ITEM (
+    item_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    name VARCHAR(150) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL,
+    description VARCHAR(1000),
+    image_url VARCHAR(500),
+    category_id INT NOT NULL,
+    PRIMARY KEY (item_id),
+    FOREIGN KEY (category_id) REFERENCES CATEGORY (category_id)
+);
+
+-- 5. WISH_LIST
+CREATE TABLE WISH_LIST (
+    wish_list_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    name VARCHAR(150) NOT NULL,
+    description VARCHAR(1000),
+    user_id INT NOT NULL UNIQUE,
+    PRIMARY KEY (wish_list_id),
+    FOREIGN KEY (user_id) REFERENCES USERS (user_id)
+);
+
+-- 6. WISH
+CREATE TABLE WISH (
+    wish_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    status VARCHAR(30) NOT NULL,
+    added_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    wish_list_id INT NOT NULL,
+    item_id INT NOT NULL,
+    PRIMARY KEY (wish_id),
+    UNIQUE (wish_list_id, item_id),
+    FOREIGN KEY (wish_list_id) REFERENCES WISH_LIST (wish_list_id),
+    FOREIGN KEY (item_id) REFERENCES ITEM (item_id)
+);
+
+-- 7. CONTRIBUTION
+CREATE TABLE CONTRIBUTION (
+    contribution_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    amount DECIMAL(10, 2) NOT NULL,
+    contributed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    contributor_id INT NOT NULL,
+    wish_id INT NOT NULL,
+    PRIMARY KEY (contribution_id),
+    FOREIGN KEY (contributor_id) REFERENCES USERS (user_id),
+    FOREIGN KEY (wish_id) REFERENCES WISH (wish_id)
+);
+
+-- 8. PURCHASE
+CREATE TABLE PURCHASE (
+    wish_id INT NOT NULL,
+    completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    video_url VARCHAR(500),
+    PRIMARY KEY (wish_id),
+    FOREIGN KEY (wish_id) REFERENCES WISH (wish_id)
+);
+
+-- 9. NOTIFICATION
+CREATE TABLE NOTIFICATION (
+    notification_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    type VARCHAR(50) NOT NULL,
+    message VARCHAR(500) NOT NULL,
+    video_url VARCHAR(500),
+    is_read SMALLINT DEFAULT 0 NOT NULL CHECK (is_read IN (0, 1)),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    user_id INT NOT NULL,
+    wish_id INT,
+    PRIMARY KEY (notification_id),
+    FOREIGN KEY (user_id) REFERENCES USERS (user_id),
+    FOREIGN KEY (wish_id) REFERENCES WISH (wish_id)
+);
+
+-- 10. CHAT_ROOM
+CREATE TABLE CHAT_ROOM (
+    room_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
+    room_type VARCHAR(50) NOT NULL,
+    log_file_path VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    wish_id INT UNIQUE,
+    PRIMARY KEY (room_id),
+    FOREIGN KEY (wish_id) REFERENCES WISH (wish_id)
+);
+
+-- 11. CHAT_PARTICIPANT
+CREATE TABLE CHAT_PARTICIPANT (
+    room_id INT NOT NULL,
+    user_id INT NOT NULL,
+    PRIMARY KEY (room_id, user_id),
+    FOREIGN KEY (room_id) REFERENCES CHAT_ROOM (room_id),
+    FOREIGN KEY (user_id) REFERENCES USERS (user_id)
+);
+
+-- 12. MESSAGE
+CREATE TABLE MESSAGE (
+    room_id INT NOT NULL,
+    message_id INT NOT NULL,
+    content VARCHAR(2000) NOT NULL,
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    sender_id INT NOT NULL,
+    PRIMARY KEY (room_id, message_id),
+    FOREIGN KEY (room_id) REFERENCES CHAT_ROOM (room_id),
+    FOREIGN KEY (sender_id) REFERENCES USERS (user_id)
+);
