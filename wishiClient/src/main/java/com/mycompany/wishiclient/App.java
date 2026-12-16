@@ -22,14 +22,19 @@ public class App extends Application {
         stage.show();
     }
 
-    static void setRoot(String fxml) throws IOException {
+    public static void setRoot(String fxml) throws IOException {
         scene.setRoot(loadFXML(fxml));
     }
 
     private static Parent loadFXML(String fxml) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml + ".fxml"));
-        return fxmlLoader.load();
+    String path = "/com/mycompany/wishiclient/view/" + fxml + ".fxml";
+    var url = App.class.getResource(path);
+    if (url == null) {
+        throw new IllegalArgumentException("FXML resource not found on classpath: " + path);
     }
+    FXMLLoader fxmlLoader = new FXMLLoader(url);
+    return fxmlLoader.load();
+}
 
     public static void main(String[] args) {
         launch();

@@ -1,0 +1,4 @@
+com\mycompany\wishiclient\controller\SecondaryController.class
+com\mycompany\wishiclient\controller\PrimaryController.class
+com\mycompany\wishiclient\App.class
+module-info.class

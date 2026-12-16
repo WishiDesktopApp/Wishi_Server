@@ -1,5 +1,6 @@
-package com.mycompany.wishiserver;
+package com.mycompany.wishiserver.controller;
 
+import com.mycompany.wishiserver.App;
 import java.io.IOException;
 import javafx.fxml.FXML;
 
