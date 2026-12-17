@@ -1,7 +1,7 @@
 package com.mycompany.wishiserver.controller;
 
 import com.mycompany.wishiserver.App;
-import com.mycompany.wishiserver.Server;
+import com.mycompany.wishiserver.model.Server;
 import java.io.IOException;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
