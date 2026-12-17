@@ -60,6 +60,7 @@ public class ClientsStatus {
     @FXML
     private TextArea eventLogTextArea;
 
+    @FXML
     private void initialize() {
      Platform.runLater(() -> navClientsButton.requestFocus());
     }
@@ -70,7 +71,7 @@ public class ClientsStatus {
         try {
             App.setRoot("clients-status");
         } catch (IOException ex) {
-            System.getLogger(ClientsStatus.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            DialogUtils.showError("Error", "Couldn't open clients status screen", ex);
         }
     }
 
@@ -79,7 +80,7 @@ public class ClientsStatus {
         try {
             App.setRoot("product-category");
         } catch (IOException ex) {
-            System.getLogger(ClientsStatus.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+           DialogUtils.showError("Error", "Couldn't open product category screen", ex);
         }
     }
 

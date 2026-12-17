@@ -68,6 +68,7 @@ public class ProductCategory {
     @FXML
     private TableColumn<?, ?> itemActionsColumn;
 
+    @FXML
     private void initialize() {
      Platform.runLater(() -> navProductCategoryButton.requestFocus());
     }
@@ -106,8 +107,5 @@ public class ProductCategory {
         // TODO
     }
 
-    @FXML
-    private void handleFilterCategory(KeyEvent event) {
-    }
-
+   
 }
