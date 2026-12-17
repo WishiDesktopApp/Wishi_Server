@@ -1,6 +1,8 @@
 module com.mycompany.wishiserver {
     requires javafx.controls;
     requires javafx.fxml;
+    requires java.sql;
+    requires derbyclient;
 
     requires java.sql;
     requires derbyclient;

@@ -1,6 +1,7 @@
 package com.mycompany.wishiserver.controller;
 
 import com.mycompany.wishiserver.App;
+import com.mycompany.wishiserver.Server;
 import java.io.IOException;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -62,7 +63,21 @@ public class ClientsStatus {
 
     @FXML
     private void initialize() {
-     Platform.runLater(() -> navClientsButton.requestFocus());
+        Platform.runLater(() -> navClientsButton.requestFocus());
+        updateServerUI();
+    }
+
+    private void updateServerUI() {
+        updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel, stopServerGracefullyButton);
+        activeClientsCountLabel.setText(String.valueOf(Server.getConnectedClientsCount()));
+    }
+
+    static void updateServerHeaderUI(Label headerStatus, Label daemonStatus, Label endpoint, Button toggleButton) {
+        boolean running = Server.isServerRunning();
+        headerStatus.setText(running ? "SERVER RUNNING" : "SERVER STOPPED");
+        daemonStatus.setText(running ? "ONLINE" : "OFFLINE");
+        endpoint.setText("Port: " + Server.PORT);
+        toggleButton.setText(running ? "Stop Server Gracefully" : "Start Server");
     }
 
 
@@ -87,6 +102,12 @@ public class ClientsStatus {
 
     @FXML
     private void handleStopServerGracefully(ActionEvent event) {
-        // TODO
+        boolean started = Server.toggleServer();
+        updateServerUI();
+        if (started) {
+            eventLogTextArea.appendText("Server started on port " + Server.PORT + ".\n");
+        } else {
+            eventLogTextArea.appendText("Server stopped gracefully.\n");
+        }
     }
 }
