@@ -3,6 +3,7 @@ module com.mycompany.wishiserver {
     requires javafx.fxml;
     requires java.sql;
     requires derbyclient;
+    requires java.base;
 
     opens com.mycompany.wishiserver.controller to javafx.fxml;
     

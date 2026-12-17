@@ -1,0 +1,46 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.wishiserver.dao;
+
+import com.mycompany.wishiserver.database.DBConnection;
+import com.mycompany.wishiserver.model.Item;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ * @author mohme
+ */
+public class ItemDAO {
+    
+    private static final String SELECT_ALL
+            = "SELECT item_id, name, price, description, image_url, category_id "
+            + "FROM ITEM ORDER BY item_id";
+
+    public List<Item> getAllItems() throws SQLException {
+        List<Item> items = new ArrayList<>();
+
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(SELECT_ALL);
+                ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                items.add(new Item(
+                        rs.getInt("item_id"),
+                        rs.getString("name"),
+                        rs.getBigDecimal("price"),
+                        rs.getString("description"),
+                        rs.getString("image_url"),
+                        rs.getInt("category_id")));
+            }
+        }
+        return items;
+    }
+    
+}
