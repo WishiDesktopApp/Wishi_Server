@@ -4,10 +4,78 @@
  */
 package com.mycompany.wishiserver.model;
 
+import java.math.BigDecimal;
+
 /**
  *
  * @author Abo Alkhair
  */
 public class Item {
+    private int itemId;
+    private String name;
+    private BigDecimal price;
+    private String description;
+    private String imageUrl;
+    private int categoryId;
+
+    public Item() {
+    }
+
+    public Item(int itemId, String name, BigDecimal price, String description, String imageUrl, int categoryId) {
+        this.itemId = itemId;
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.imageUrl = imageUrl;
+        this.categoryId = categoryId;
+    }
+
+    public int getItemId() {
+        return itemId;
+    }
+
+    public void setItemId(int itemId) {
+        this.itemId = itemId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public int getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(int categoryId) {
+        this.categoryId = categoryId;
+    }
     
 }
