@@ -64,7 +64,7 @@
                     <HBox alignment="CENTER_LEFT" spacing="10.0">
                         <Label text="SCR-12 • Product Category Dashboard" />
                         <Label fx:id="headerServerStatusLabel" text="SERVER RUNNING" />
-                        <Label fx:id="headerEndpointLabel" text="192.168.1.10:5555" />
+                        <Label fx:id="headerEndpointLabel" text="192.168.1.10:5005" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button fx:id="stopServerGracefullyButton" onAction="#handleStopServerGracefully" text="Stop Server Gracefully" />
                     </HBox>

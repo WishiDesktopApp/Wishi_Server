@@ -1,6 +1,7 @@
 package com.mycompany.wishiserver.controller;
 
 import com.mycompany.wishiserver.App;
+import com.mycompany.wishiserver.Server;
 import java.io.IOException;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
@@ -70,7 +71,12 @@ public class ProductCategory {
 
     @FXML
     private void initialize() {
-     Platform.runLater(() -> navProductCategoryButton.requestFocus());
+        Platform.runLater(() -> navProductCategoryButton.requestFocus());
+        updateServerUI();
+    }
+
+    private void updateServerUI() {
+        ClientsStatus.updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel, stopServerGracefullyButton);
     }
 
   
@@ -94,7 +100,8 @@ public class ProductCategory {
 
     @FXML
     private void handleStopServerGracefully(ActionEvent event) {
-        // TODO
+        Server.toggleServer();
+        updateServerUI();
     }
 
     @FXML
