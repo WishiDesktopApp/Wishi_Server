@@ -6,10 +6,9 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -143,15 +142,37 @@
 
                         <Separator />
 
-                        <TableView fx:id="catalogTableView" prefHeight="320.0" VBox.vgrow="ALWAYS">
-                            <columns>
-                                <TableColumn fx:id="itemIdColumn" prefWidth="80.0" text="ID" />
-                                <TableColumn fx:id="itemNameColumn" prefWidth="220.0" text="Product Name" />
-                                <TableColumn fx:id="itemCategoryColumn" prefWidth="140.0" text="Category" />
-                                <TableColumn fx:id="itemPriceColumn" prefWidth="110.0" text="Price (EGP)" />
-                                <TableColumn fx:id="itemActionsColumn" prefWidth="130.0" text="Actions" />
-                            </columns>
-                        </TableView>
+                        <!-- Scrollable product list -->
+                        <ScrollPane fx:id="catalogScrollPane" fitToWidth="true" hbarPolicy="NEVER" prefHeight="320.0" VBox.vgrow="ALWAYS">
+                            <VBox fx:id="catalogItemsContainer" spacing="0.0">
+
+                                <!-- Row layout (one product). No data inside: all values come from the DB later. -->
+                                <VBox fx:id="itemRoot" spacing="6.0">
+                                    <padding>
+                                        <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
+                                    </padding>
+
+                                    <!-- Always visible: product name + icon (the clickable part) -->
+                                    <HBox fx:id="itemHeaderBox" alignment="CENTER_LEFT" spacing="10.0">
+                                        <Label fx:id="itemNameLabel" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                                        <ImageView fx:id="itemIconView" fitHeight="28.0" fitWidth="28.0" preserveRatio="true" />
+                                    </HBox>
+
+                                    <!-- Details: hidden until the item is clicked -->
+                                    <HBox fx:id="itemDetailsBox" alignment="CENTER_LEFT" managed="false" spacing="10.0" visible="false">
+                                        <Label fx:id="itemCategoryLabel" />
+                                        <Label fx:id="itemIdLabel" />
+                                        <Region HBox.hgrow="ALWAYS" />
+                                        <Label fx:id="itemPriceLabel" />
+                                        <Button fx:id="editItemButton" text="✎" />
+                                        <Button fx:id="deleteItemButton" text="🗑" />
+                                    </HBox>
+
+                                    <Separator />
+                                </VBox>
+
+                            </VBox>
+                        </ScrollPane>
                     </VBox>
                 </HBox>
 
