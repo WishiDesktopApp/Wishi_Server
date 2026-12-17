@@ -6,14 +6,68 @@ import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyEvent;
 
 
 public class ProductCategory {
     
     @FXML
     private Button navProductCategoryButton;
-
     @FXML
+    private Button navClientsButton;
+    @FXML
+    private Label daemonStatusLabel;
+    @FXML
+    private Label endpointLabel;
+    @FXML
+    private Label threadPoolLabel;
+    @FXML
+    private Label headerServerStatusLabel;
+    @FXML
+    private Label headerEndpointLabel;
+    @FXML
+    private Button stopServerGracefullyButton;
+    @FXML
+    private Label catalogProductsCountLabel;
+    @FXML
+    private Label averageCatalogPriceLabel;
+    @FXML
+    private Label priceSnapshotPolicyLabel;
+    @FXML
+    private TextField productNameField;
+    @FXML
+    private TextField productPriceField;
+    @FXML
+    private ComboBox<?> productCategoryComboBox;
+    @FXML
+    private TextArea productDescriptionArea;
+    @FXML
+    private Button insertProductButton;
+    @FXML
+    private Label CategoryInventoryTitleLabel;
+    @FXML
+    private TextField filterCatalogField;
+    @FXML
+    private ComboBox<?> filterCategoryComboBox;
+    @FXML
+    private TableView<?> catalogTableView;
+    @FXML
+    private TableColumn<?, ?> itemIdColumn;
+    @FXML
+    private TableColumn<?, ?> itemNameColumn;
+    @FXML
+    private TableColumn<?, ?> itemCategoryColumn;
+    @FXML
+    private TableColumn<?, ?> itemPriceColumn;
+    @FXML
+    private TableColumn<?, ?> itemActionsColumn;
+
     private void initialize() {
      Platform.runLater(() -> navProductCategoryButton.requestFocus());
     }
@@ -50,6 +104,10 @@ public class ProductCategory {
     @FXML
     private void handleFilterCategory(ActionEvent event) {
         // TODO
+    }
+
+    @FXML
+    private void handleFilterCategory(KeyEvent event) {
     }
 
 }
