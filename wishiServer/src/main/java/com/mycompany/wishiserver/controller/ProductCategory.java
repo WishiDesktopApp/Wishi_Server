@@ -5,6 +5,8 @@ import com.mycompany.wishiserver.dao.CategoryDAO;
 import com.mycompany.wishiserver.dao.ItemDAO;
 import com.mycompany.wishiserver.model.Category;
 import com.mycompany.wishiserver.model.Item;
+import com.mycompany.wishiserver.model.ItemListData;
+import com.mycompany.wishiserver.model.ItemService;
 import com.mycompany.wishiserver.model.Server;
 import java.io.IOException;
 import java.sql.SQLException;
@@ -82,21 +84,11 @@ public class ProductCategory {
     
     @FXML
     private ListView<Item> catalogListView; 
+    
+    private  ItemService itemService = new ItemService();
 
     
-    private final ItemDAO itemDAO = new ItemDAO();
-    private final CategoryDAO categoryDAO = new CategoryDAO();
-    
-     private static class LoadResult {
-
-        final List<Item> items;
-        final Map<Integer, String> categoryNames;
-
-        LoadResult(List<Item> items, Map<Integer, String> categoryNames) {
-            this.items = items;
-            this.categoryNames = categoryNames;
-        }
-    }
+   
     @FXML
     private void initialize() {
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
@@ -109,44 +101,28 @@ public class ProductCategory {
     }
     
     private void loadItems() {
-      Task<LoadResult> task = new Task<>() {
-         @Override
-         protected LoadResult call() {
-            try {
-                Map<Integer, String> names = new HashMap<>();
-                for (Category c : categoryDAO.getAllCategories()) {
-                    names.put(c.getCategoryId(), c.getName());
-                }
-                return new LoadResult(itemDAO.getAllItems(), names);
-            } catch (SQLException ex) {
+        
+        itemService.loadCatalogAsync()
+            .thenAccept(data -> Platform.runLater(() -> showItems(data)))
+            .exceptionally(ex -> {
                 
-               Platform.runLater(() -> DialogUtils.showError(
-                 "Couldn't load products",
-                 "Products could not be loaded.",
-                new Exception("Please check that the database server is running and try again.")));
-                 return null;
-             }
-          }
-       };
-
-        task.setOnSucceeded(e -> {
-            if (task.getValue() != null) {
-            showItems(task.getValue());
-        }
-     });
-
-        Thread thread = new Thread(task);
-        thread.setDaemon(true);
-        thread.start();
+                Platform.runLater(() -> DialogUtils.showError(
+                        "Couldn't load products",
+                        "Products could not be loaded.",
+                        new Exception("Please check that the database server is running and try again.")));
+                return null;
+            });
+    
+    
     }
     
     
     
-    private void showItems(LoadResult result) {
-        List<Item> items = result.items;
+    private void showItems(ItemListData data) {
+        List<Item> items = data.getItems();
 
         // The row layout comes from category-item-row xml file, nothing is built here
-        catalogListView.setCellFactory(lv -> new ItemListCell(result.categoryNames));
+        catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames()));
         catalogListView.setItems(FXCollections.observableArrayList(items));
 
         // Replace the hardcoded numbers with the real ones
