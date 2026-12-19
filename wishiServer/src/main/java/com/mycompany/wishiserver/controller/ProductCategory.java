@@ -1,21 +1,18 @@
 package com.mycompany.wishiserver.controller;
 
 import com.mycompany.wishiserver.App;
-import com.mycompany.wishiserver.dao.CategoryDAO;
-import com.mycompany.wishiserver.dao.ItemDAO;
 import com.mycompany.wishiserver.model.Category;
 import com.mycompany.wishiserver.model.Item;
 import com.mycompany.wishiserver.model.ItemListData;
 import com.mycompany.wishiserver.model.ItemService;
 import com.mycompany.wishiserver.model.Server;
 import java.io.IOException;
-import java.sql.SQLException;
-import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
-import javafx.concurrent.Task;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -26,6 +23,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.util.StringConverter;
 
 
 
@@ -68,7 +66,7 @@ public class ProductCategory {
     @FXML
     private TextField filterCatalogField;
     @FXML
-    private ComboBox<?> filterCategoryComboBox;
+    private ComboBox<Category> filterCategoryComboBox;
     @FXML
     private TableView<?> catalogTableView;
     @FXML
@@ -86,6 +84,10 @@ public class ProductCategory {
     private ListView<Item> catalogListView; 
     
     private  ItemService itemService = new ItemService();
+    
+    private static final int ALL_CATEGORIES_ID = 0;
+    private final ObservableList<Item> allItems = FXCollections.observableArrayList();
+    private final FilteredList<Item> filteredItems = new FilteredList<>(allItems);
 
     
    
@@ -93,6 +95,7 @@ public class ProductCategory {
     private void initialize() {
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
         updateServerUI();
+        setupListAndFilter();
         loadItems();
     }
 
@@ -123,7 +126,10 @@ public class ProductCategory {
 
         // The row layout comes from category-item-row xml file, nothing is built here
         catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames()));
-        catalogListView.setItems(FXCollections.observableArrayList(items));
+        
+        allItems.setAll(items);
+        
+        fillCategoryFilter(data.getCategories());
 
         // Replace the hardcoded numbers with the real ones
         int total = 0;
@@ -136,6 +142,35 @@ public class ProductCategory {
         CategoryInventoryTitleLabel.setText("Category Inventory (" + count + ")");
         catalogProductsCountLabel.setText(String.valueOf(count));
         averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
+    }
+    
+    private void fillCategoryFilter(List<Category> categories) {
+        
+        List<Category> options = new ArrayList<>();
+        options.add(new Category(ALL_CATEGORIES_ID, "All"));   // first option = no filtering
+        options.addAll(categories);
+
+        filterCategoryComboBox.setItems(FXCollections.observableArrayList(options));
+        filterCategoryComboBox.getSelectionModel().selectFirst();
+    }
+    
+    
+    private void setupListAndFilter() {
+       //The list always shows the filtered view of the items
+        catalogListView.setItems(filteredItems);
+
+       //The combo box holds Category objects, so tell it to display their names
+        filterCategoryComboBox.setConverter(new StringConverter<Category>() {
+            @Override
+            public String toString(Category category) {
+                return category == null ? "" : category.getName();
+            }
+
+            @Override
+            public Category fromString(String text) {
+                return null;
+            }
+        });
     }
     
     
@@ -173,7 +208,25 @@ public class ProductCategory {
 
     @FXML
     private void handleFilterCategory(ActionEvent event) {
-        // TODO
+       applyFilter();
+    }
+    
+    private void applyFilter() {
+        
+        Category selected = filterCategoryComboBox.getValue();
+        String text = filterCatalogField.getText() == null
+            ? "" : filterCatalogField.getText().trim().toLowerCase();
+
+        filteredItems.setPredicate(item -> {
+            boolean categoryMatches = selected == null
+                || selected.getCategoryId() == ALL_CATEGORIES_ID
+                || item.getCategoryId() == selected.getCategoryId();
+            boolean textMatches = text.isEmpty()
+                || item.getName().toLowerCase().contains(text);
+            return categoryMatches && textMatches;
+        });
+
+        CategoryInventoryTitleLabel.setText("Category Inventory (" + filteredItems.size() + ")");
     }
 
    

@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.model;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -14,12 +15,16 @@ import java.util.Map;
 public class ItemListData {
     
     private  List<Item> items;
-    private  Map<Integer, String> categoryNames;
+    private  List<Category> categories;
+    private  Map<Integer, String> categoryNames = new HashMap<>();
     
     
-    public ItemListData(List<Item> items, Map<Integer, String> categoryNames ){
+    public ItemListData(List<Item> items, List<Category> categories){
         this.items = items;
-        this.categoryNames = categoryNames;
+        this.categories = categories;
+        for (Category category : categories) {
+            categoryNames.put(category.getCategoryId(), category.getName());
+        }
     
     }
     
@@ -29,6 +34,10 @@ public class ItemListData {
 
     public Map<Integer, String> getCategoryNames() {
         return categoryNames;
+    }
+    
+    public List<Category> getCategories() {
+        return categories;
     }
     
 }
