@@ -22,6 +22,7 @@ public class ItemDAO {
     private static final String SELECT_ALL
             = "SELECT item_id, name, price, description, image_url, category_id "
             + "FROM ITEM ORDER BY item_id";
+    private static final String UPDATE_ITEM = "UPDATE ITEM SET name = ?, price = ?, description = ?, image_url = ?, category_id = ? WHERE item_id = ?";
 
     public List<Item> getAllItems() throws SQLException {
         List<Item> items = new ArrayList<>();
@@ -41,6 +42,22 @@ public class ItemDAO {
             }
         }
         return items;
+    }
+
+    public boolean updateItem(Item item) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(UPDATE_ITEM)) {
+
+            ps.setString(1, item.getName());
+            ps.setBigDecimal(2, item.getPrice());
+            ps.setString(3, item.getDescription());
+            ps.setString(4, item.getImageUrl());
+            ps.setInt(5, item.getCategoryId());
+            ps.setInt(6, item.getItemId());
+
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        }
     }
     
 }

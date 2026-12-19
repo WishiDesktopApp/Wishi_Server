@@ -4,10 +4,14 @@
  */
 package com.mycompany.wishiserver.controller;
 
+import com.mycompany.wishiserver.dao.ItemDAO;
 import com.mycompany.wishiserver.model.Item;
 import java.net.URL;
+import java.sql.SQLException;
+import java.util.Map;
 import java.util.ResourceBundle;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Button;
@@ -41,6 +45,10 @@ public class CategoryItemRowController implements Initializable {
     private Button deleteItemButton;
 
     private boolean imageErrorShown = false;
+    private Item currentItem;
+    private Map<Integer, String> categoryNames;
+    private Runnable onItemUpdated;
+    private final ItemDAO itemDAO = new ItemDAO();
     /**
      * Initializes the controller class.
      */
@@ -49,7 +57,14 @@ public class CategoryItemRowController implements Initializable {
         // TODO
     } 
     
-    public void setData(Item item, String categoryName) {
+    public void setData(Item item, Map<Integer, String> categoryNames, Runnable onItemUpdated) {
+        this.currentItem = item;
+        this.categoryNames = categoryNames;
+        this.onItemUpdated = onItemUpdated;
+
+        String categoryName = categoryNames != null
+                ? categoryNames.getOrDefault(item.getCategoryId(), "")
+                : "";
         itemNameLabel.setText(item.getName());
         itemCategoryLabel.setText(categoryName);
         itemIdLabel.setText("ID #" + item.getItemId());
@@ -75,6 +90,32 @@ public class CategoryItemRowController implements Initializable {
     public void setDetailsVisible(boolean visible) {
         itemDetailsBox.setVisible(visible);
         itemDetailsBox.setManaged(visible);
+    }
+
+    @FXML
+    private void editItemAction(ActionEvent event) {
+        if (currentItem == null) {
+            return;
+        }
+
+        Item updatedItem = DialogUtils.showEditItemDialog(currentItem, categoryNames);
+        if (updatedItem == null) {
+            return;
+        }
+
+        try {
+            boolean updated = itemDAO.updateItem(updatedItem);
+            if (!updated) {
+                DialogUtils.showError("Update Failed", "Item could not be updated.", new Exception("No matching item found in the database."));
+                return;
+            }
+            setData(updatedItem, categoryNames, onItemUpdated);
+            if (onItemUpdated != null) {
+                onItemUpdated.run(); // to refresh the list in the parent controller
+            }
+        } catch (SQLException ex) {
+            DialogUtils.showError("Database Error", "Couldn't update item in the database.", ex);
+        }
     }
     
 }
