@@ -9,8 +9,11 @@ import com.mycompany.wishiserver.model.ItemListData;
 import com.mycompany.wishiserver.model.ItemService;
 import com.mycompany.wishiserver.model.Server;
 import com.mycompany.wishiserver.service.CategoryService;
+import com.mycompany.wishiserver.service.ProductService;
 
+import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +33,9 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.stage.FileChooser;
 
 public class ProductCategory {
 
@@ -86,6 +92,14 @@ public class ProductCategory {
 
     @FXML
     private ListView<Item> catalogListView;
+
+    @FXML
+    private ImageView productImageView;
+
+    @FXML
+    private Label imageNameLabel;
+
+    private File selectedImage;
 
     private ItemService itemService = new ItemService();
 
@@ -184,8 +198,50 @@ public class ProductCategory {
     }
 
     @FXML
-    private void handleInsertProduct(ActionEvent event) {
-        // TODO
+    private void handleInsertProduct() {
+
+        try {
+            String name = productNameField.getText();
+            String description = productDescriptionArea.getText();
+
+            BigDecimal price = new BigDecimal(
+                    productPriceField.getText());
+
+            Category selectedCategory = productCategoryComboBox.getValue();
+
+            if (selectedCategory == null) {
+                throw new IllegalArgumentException("Please select a category");
+            }
+
+            if (selectedImage == null) {
+                throw new IllegalArgumentException("Please select an image");
+            }
+
+            Item newItem = new Item(
+                    name,
+                    price,
+                    description,
+                    selectedImage.getName(),
+                    selectedCategory.getCategoryId());
+
+            boolean success = new ProductService().insertProduct(newItem);
+
+            if (success) {
+                showAlert("Success", "Product added successfully!");
+                clearFields();
+                loadItems();
+            }
+
+        } catch (NumberFormatException e) {
+            showAlert("Error", "Please enter a valid price.");
+
+        } catch (IllegalArgumentException e) {
+            showAlert("Error", e.getMessage());
+
+        } catch (RuntimeException e) {
+            showAlert("Error", "Failed to insert product.");
+            e.printStackTrace();
+        }
     }
 
     @FXML
@@ -193,4 +249,51 @@ public class ProductCategory {
         // TODO
     }
 
+    @FXML
+    private void handleChooseImage() {
+
+        FileChooser fileChooser = new FileChooser();
+
+        fileChooser.setTitle("Choose Product Image");
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(
+                        "Image Files", "*.png", "*.jpg", "*.jpeg"));
+
+        File file = fileChooser.showOpenDialog(
+                productImageView.getScene().getWindow());
+
+        if (file != null) {
+
+            selectedImage = file;
+
+            Image image = new Image(file.toURI().toString());
+
+            productImageView.setImage(image);
+
+            imageNameLabel.setText(file.getName());
+        }
+    }
+
+    private void showAlert(String title, String message) {
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+
+        alert.showAndWait();
+    }
+
+    private void clearFields() {
+
+        productNameField.clear();
+        productPriceField.clear();
+        productDescriptionArea.clear();
+        productCategoryComboBox.getSelectionModel().clearSelection();
+        selectedImage = null;
+        productImageView.setImage(null);
+        imageNameLabel.setText("No image selected");
+    }
 }

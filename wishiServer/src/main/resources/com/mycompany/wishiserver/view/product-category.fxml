@@ -126,7 +126,33 @@
                         </HBox>
 
                         <TextArea fx:id="productDescriptionArea" prefRowCount="3" promptText="Short description..." wrapText="true" />
+                        <VBox spacing="8.0" styleClass="product-image-section">
 
+                            <Label text="Product Image" styleClass="section-label"/>
+
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+
+                                <ImageView fx:id="productImageView"
+                                        fitWidth="110.0"
+                                        fitHeight="110.0"
+                                        preserveRatio="false"
+                                        smooth="true"
+                                        styleClass="product-image-preview"/>
+
+                                <VBox spacing="8.0">
+                                    <Button fx:id="chooseImageButton"
+                                            onAction="#handleChooseImage"
+                                            text="Choose Image"
+                                            styleClass="choose-image-button"/>
+
+                                    <Label fx:id="imageNameLabel"
+                                        text="No image selected"
+                                        wrapText="true"
+                                        styleClass="image-name-label"/>
+                                </VBox>
+
+                            </HBox>
+                        </VBox>
                         <Button fx:id="insertProductButton" maxWidth="Infinity" onAction="#handleInsertProduct" text="+ Insert Product into Category" />
                     </VBox>
 
