@@ -118,5 +118,31 @@ public class CategoryItemRowController implements Initializable {
             DialogUtils.showError("Database Error", "Couldn't update item in the database.", ex);
         }
     }
+
+    @FXML
+    private void deleteItemAction(ActionEvent event) {
+        if (currentItem == null) {
+            return;
+        }
+
+        boolean confirmed = DialogUtils.showConfirmDelete();
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            boolean deleted = itemDAO.deleteItem(currentItem.getItemId());
+            if (!deleted) {
+                DialogUtils.showError("Delete Failed", "Item could not be deleted.",
+                        new Exception("No matching item found in the database."));
+                return;
+            }
+            if (onItemUpdated != null) {
+                onItemUpdated.run(); // to refresh the list in the parent controller
+            }
+        } catch (SQLException ex) {
+            DialogUtils.showError("Database Error", "Couldn't delete item from the database.", ex);
+        }
+    }
     
 }

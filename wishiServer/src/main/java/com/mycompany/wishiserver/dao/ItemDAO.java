@@ -18,9 +18,8 @@ import java.util.List;
  * @author mohme
  */
 public class ItemDAO {
-    
-    private static final String SELECT_ALL
-            = "SELECT item_id, name, price, description, image_url, category_id "
+
+    private static final String SELECT_ALL = "SELECT item_id, name, price, description, image_url, category_id "
             + "FROM ITEM ORDER BY item_id";
     private static final String UPDATE_ITEM = "UPDATE ITEM SET name = ?, price = ?, description = ?, image_url = ?, category_id = ? WHERE item_id = ?";
 
@@ -44,9 +43,19 @@ public class ItemDAO {
         return items;
     }
 
+    public boolean deleteItem(int itemId) throws SQLException {
+        String sql = "DELETE FROM ITEM WHERE item_id = ?";
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, itemId);
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        }
+    }
+
     public boolean updateItem(Item item) throws SQLException {
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(UPDATE_ITEM)) {
+                PreparedStatement ps = con.prepareStatement(UPDATE_ITEM)) {
 
             ps.setString(1, item.getName());
             ps.setBigDecimal(2, item.getPrice());
@@ -59,11 +68,11 @@ public class ItemDAO {
             return rowsAffected > 0;
         }
     }
-    
-    public  void insertItem(Item item) throws SQLException {
+
+    public void insertItem(Item item) throws SQLException {
         String sql = "INSERT INTO ITEM (name, price, description, image_url, category_id) VALUES (?, ?, ?, ?, ?)";
         try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+                PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, item.getName());
             ps.setBigDecimal(2, item.getPrice());
             ps.setString(3, item.getDescription());

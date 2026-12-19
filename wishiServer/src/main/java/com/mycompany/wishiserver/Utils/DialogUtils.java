@@ -7,6 +7,8 @@ package com.mycompany.wishiserver.Utils;
 import com.mycompany.wishiserver.model.Item;
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Optional;
+
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -24,8 +26,8 @@ import javafx.util.StringConverter;
  * @author mohme
  */
 public class DialogUtils {
-    
-     public static void showError(String title, String message, Exception exception) {
+
+    public static void showError(String title, String message, Exception exception) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(message);
@@ -33,10 +35,31 @@ public class DialogUtils {
         alert.showAndWait();
     }
 
+    public static boolean showConfirmDelete() {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+
+        alert.setTitle("Delete Product");
+        alert.setHeaderText("Are you sure?");
+        alert.setContentText("Do you want to delete this product?");
+
+        Optional<ButtonType> result = alert.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            // System.out.println("OK clicked");
+            return true;
+        } else {
+            System.out.println("Cancel clicked");
+            return false;
+        }
+
+    }
+
     public static Item showEditItemDialog(Item currentItem, Map<Integer, String> categoryNames) {
         TextField nameField = new TextField(currentItem.getName() != null ? currentItem.getName() : "");
-        TextField priceField = new TextField(currentItem.getPrice() != null ? currentItem.getPrice().toPlainString() : "");
-        TextField descriptionField = new TextField(currentItem.getDescription() != null ? currentItem.getDescription() : "");
+        TextField priceField = new TextField(
+                currentItem.getPrice() != null ? currentItem.getPrice().toPlainString() : "");
+        TextField descriptionField = new TextField(
+                currentItem.getDescription() != null ? currentItem.getDescription() : "");
         TextField imageUrlField = new TextField(currentItem.getImageUrl() != null ? currentItem.getImageUrl() : "");
 
         ComboBox<Integer> categoryComboBox = new ComboBox<>();
@@ -97,7 +120,8 @@ public class DialogUtils {
             Integer categoryId = categoryComboBox.getValue();
 
             if (name.isEmpty()) {
-                showError("Invalid Input", "Name cannot be empty.", new IllegalArgumentException("Please enter an item name."));
+                showError("Invalid Input", "Name cannot be empty.",
+                        new IllegalArgumentException("Please enter an item name."));
                 confirmEvent.consume();
                 return;
             }
@@ -115,7 +139,8 @@ public class DialogUtils {
             }
 
             if (categoryId == null) {
-                showError("Invalid Category", "Please select a category.", new IllegalArgumentException("Category is required."));
+                showError("Invalid Category", "Please select a category.",
+                        new IllegalArgumentException("Category is required."));
                 confirmEvent.consume();
                 return;
             }
@@ -132,5 +157,5 @@ public class DialogUtils {
         alert.showAndWait();
         return resultHolder[0];
     }
-    
+
 }
