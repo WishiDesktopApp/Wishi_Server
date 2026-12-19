@@ -8,6 +8,8 @@ import com.mycompany.wishiserver.model.Item;
 import com.mycompany.wishiserver.model.ItemListData;
 import com.mycompany.wishiserver.model.ItemService;
 import com.mycompany.wishiserver.model.Server;
+import com.mycompany.wishiserver.service.CategoryService;
+
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.HashMap;
@@ -15,9 +17,11 @@ import java.util.List;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -27,10 +31,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
-
-
 public class ProductCategory {
-    
+
     @FXML
     private Button navProductCategoryButton;
     @FXML
@@ -58,7 +60,7 @@ public class ProductCategory {
     @FXML
     private TextField productPriceField;
     @FXML
-    private ComboBox<?> productCategoryComboBox;
+    private ComboBox<Category> productCategoryComboBox;
     @FXML
     private TextArea productDescriptionArea;
     @FXML
@@ -81,43 +83,62 @@ public class ProductCategory {
     private TableColumn<?, ?> itemPriceColumn;
     @FXML
     private TableColumn<?, ?> itemActionsColumn;
-    
-    @FXML
-    private ListView<Item> catalogListView; 
-    
-    private  ItemService itemService = new ItemService();
 
-    
-   
+    @FXML
+    private ListView<Item> catalogListView;
+
+    private ItemService itemService = new ItemService();
+
     @FXML
     private void initialize() {
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
         updateServerUI();
         loadItems();
+        loadCategories();
+    }
+
+    private void loadCategories() {
+
+        try {
+
+            CategoryService categoryService = new CategoryService();
+
+            ObservableList<Category> categories = FXCollections.observableArrayList(
+                    categoryService.getAllCategories());
+
+            productCategoryComboBox.setItems(categories);
+
+        } catch (RuntimeException e) {
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Database Error");
+            alert.setHeaderText("Categories Loading Failed");
+            alert.setContentText("Could not load categories. Please try again.");
+            alert.showAndWait();
+            e.printStackTrace();
+        }
     }
 
     private void updateServerUI() {
-        ClientsStatus.updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel, stopServerGracefullyButton);
+        ClientsStatus.updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel,
+                stopServerGracefullyButton);
     }
-    
+
     private void loadItems() {
-        
+
         itemService.loadCatalogAsync()
-            .thenAccept(data -> Platform.runLater(() -> showItems(data)))
-            .exceptionally(ex -> {
-                
-                Platform.runLater(() -> DialogUtils.showError(
-                        "Couldn't load products",
-                        "Products could not be loaded.",
-                        new Exception("Please check that the database server is running and try again.")));
-                return null;
-            });
-    
-    
+                .thenAccept(data -> Platform.runLater(() -> showItems(data)))
+                .exceptionally(ex -> {
+
+                    Platform.runLater(() -> DialogUtils.showError(
+                            "Couldn't load products",
+                            "Products could not be loaded.",
+                            new Exception("Please check that the database server is running and try again.")));
+                    return null;
+                });
+
     }
-    
-    
-    
+
     private void showItems(ItemListData data) {
         List<Item> items = data.getItems();
 
@@ -137,17 +158,13 @@ public class ProductCategory {
         catalogProductsCountLabel.setText(String.valueOf(count));
         averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
     }
-    
-    
-   
 
-  
     @FXML
     private void handleShowClients(ActionEvent event) {
         try {
             App.setRoot("clients-status");
         } catch (IOException ex) {
-           DialogUtils.showError("Error", "Couldn't open clients status screen", ex);
+            DialogUtils.showError("Error", "Couldn't open clients status screen", ex);
         }
     }
 
@@ -176,5 +193,4 @@ public class ProductCategory {
         // TODO
     }
 
-   
 }
