@@ -77,13 +77,13 @@ public class CategoryItemRowController implements Initializable {
             try {
                 itemIconView.setImage(new Image(url, true));
             } catch (IllegalArgumentException ex) {
-                if (!imageErrorShown) {
-                imageErrorShown = true;
-                Platform.runLater(() -> DialogUtils.showError(
-                        "Image error",
-                        "Some product images could not be displayed.",
-                        new Exception("The image link of a product is not valid.")));
-             }
+                // if (!imageErrorShown) {
+                // imageErrorShown = true;
+                // Platform.runLater(() -> DialogUtils.showError(
+                // "Image error",
+                // "Some product images could not be displayed.",
+                //         new Exception("The image link of a product is not valid.")));
+             //}
             }
         }
     }

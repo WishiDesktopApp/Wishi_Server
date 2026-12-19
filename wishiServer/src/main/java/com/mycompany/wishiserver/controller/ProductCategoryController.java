@@ -261,20 +261,20 @@ public class ProductCategoryController {
 
             if (success) {
                 // TODO : Handling Error messages
-                //showAlert("Success", "Product added successfully!");
+                DialogUtils.showInfo("Success", "Product inserted successfully.");
                 clearFields();
                 loadItems();
             }
 
         } catch (NumberFormatException e) {
-            //showAlert("Error", "Please enter a valid price.");
+            DialogUtils.showError("Error", "Please enter a valid price.", e);
 
         } catch (IllegalArgumentException e) {
-            //showAlert("Error", e.getMessage());
+            DialogUtils.showError("Error", e.getMessage(), e);
 
         } catch (RuntimeException e) {
-            //showAlert("Error", "Failed to insert product.");
-            //e.printStackTrace();
+            DialogUtils.showError("Error", "Failed to insert product.", e);
+            e.printStackTrace();
         }
     }
 

@@ -12,7 +12,7 @@ import java.util.Locale;
  */
 public class ItemFilter {
     
-     public static final int ALL_CATEGORIES_ID = 0;
+    public static final int ALL_CATEGORIES_ID = 0;
 
     private final int categoryId;
     private final String namePrefix;
