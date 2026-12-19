@@ -3,6 +3,7 @@ import com.mycompany.wishiserver.Utils.DialogUtils;
 import com.mycompany.wishiserver.App;
 import com.mycompany.wishiserver.model.Category;
 import com.mycompany.wishiserver.model.Item;
+import com.mycompany.wishiserver.model.ItemFilter;
 import com.mycompany.wishiserver.model.ItemListData;
 import com.mycompany.wishiserver.model.Server;
 import com.mycompany.wishiserver.service.CategoryService;
@@ -30,6 +31,7 @@ import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyEvent;
 import javafx.stage.FileChooser;
 
 
@@ -73,7 +75,7 @@ public class ProductCategoryController {
     private Button addCategoryButton;
     @FXML
     private Label CategoryInventoryTitleLabel;
-    @FXML
+    
     private TextField filterCatalogField;
     @FXML
     private ComboBox<Category> filterCategoryComboBox;
@@ -98,6 +100,11 @@ public class ProductCategoryController {
     private File selectedImage;
 
     private ProductService productService = new ProductService();
+    @FXML
+    private Button chooseImageButton;
+    @FXML
+    private TextField searchIteamFiled;
+    
     @FXML
     private void initialize() {
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
@@ -168,6 +175,7 @@ public class ProductCategoryController {
         catalogProductsCountLabel.setText(String.valueOf(count));
         averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
     }
+    
     private void fillCategoryFilter(List<Category> categories) {
         
         List<Category> options = new ArrayList<>();
@@ -198,7 +206,6 @@ public class ProductCategoryController {
     }
     
     
-
     @FXML
     private void handleShowClients(ActionEvent event) {
         try {
@@ -272,7 +279,7 @@ public class ProductCategoryController {
     }
 
     @FXML
-    private void handleFilterCategory(ActionEvent event) {
+    private void handleFilterCategory() {
        applyFilter();
     }
 
@@ -320,20 +327,13 @@ public class ProductCategoryController {
         averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
     }
     
-    private void applyFilter() {
-        
-        Category selected = filterCategoryComboBox.getValue();
-        String text = filterCatalogField.getText() == null
-            ? "" : filterCatalogField.getText().trim().toLowerCase();
 
-        filteredItems.setPredicate(item -> {
-            boolean categoryMatches = selected == null
-                || selected.getCategoryId() == ALL_CATEGORIES_ID
-                || item.getCategoryId() == selected.getCategoryId();
-            boolean textMatches = text.isEmpty()
-                || item.getName().toLowerCase().contains(text);
-            return categoryMatches && textMatches;
-        });
+    private void applyFilter() {
+        Category selected = filterCategoryComboBox.getValue();
+        int categoryId = selected == null ? ItemFilter.ALL_CATEGORIES_ID : selected.getCategoryId();
+
+        ItemFilter filter = new ItemFilter(categoryId, searchIteamFiled.getText());
+        filteredItems.setPredicate(filter::matches);
 
         CategoryInventoryTitleLabel.setText("Category Inventory (" + filteredItems.size() + ")");
         updateAveragePrice();
@@ -376,4 +376,11 @@ public class ProductCategoryController {
         productImageView.setImage(null);
         imageNameLabel.setText("No image selected");
     }
+
+    @FXML
+    private void searchForItem() {
+         applyFilter();
+    }
+
+   
 }
