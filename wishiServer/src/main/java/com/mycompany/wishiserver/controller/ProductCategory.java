@@ -122,7 +122,7 @@ public class ProductCategory {
         List<Item> items = data.getItems();
 
         // The row layout comes from category-item-row xml file, nothing is built here
-        catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames()));
+        catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames(), this::loadItems));
         catalogListView.setItems(FXCollections.observableArrayList(items));
 
         // Replace the hardcoded numbers with the real ones

@@ -20,11 +20,13 @@ import javafx.scene.control.ListCell;
 public class ItemListCell extends ListCell<Item> {
     
     private final Map<Integer, String> categoryNames;
+    private final Runnable onItemUpdated;
     private  Node root;
     private  CategoryItemRowController rowController;
 
-    public ItemListCell(Map<Integer, String> categoryNames) {
+    public ItemListCell(Map<Integer, String> categoryNames, Runnable onItemUpdated) {
         this.categoryNames = categoryNames;
+        this.onItemUpdated = onItemUpdated;
         try {
             FXMLLoader loader = new FXMLLoader(
                     ItemListCell.class.getResource("/com/mycompany/wishiserver/view/category-item-row.fxml"));
@@ -43,7 +45,7 @@ public class ItemListCell extends ListCell<Item> {
         if (empty || item == null) {
             setGraphic(null);
         } else {
-            rowController.setData(item, categoryNames.getOrDefault(item.getCategoryId(), ""));
+            rowController.setData(item, categoryNames, onItemUpdated);
             rowController.setDetailsVisible(isSelected());
             setGraphic(root);
         }
