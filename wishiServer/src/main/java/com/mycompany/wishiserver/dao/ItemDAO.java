@@ -60,4 +60,16 @@ public class ItemDAO {
         }
     }
     
+    public  void insertItem(Item item) throws SQLException {
+        String sql = "INSERT INTO ITEM (name, price, description, image_url, category_id) VALUES (?, ?, ?, ?, ?)";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, item.getName());
+            ps.setBigDecimal(2, item.getPrice());
+            ps.setString(3, item.getDescription());
+            ps.setString(4, item.getImageUrl());
+            ps.setInt(5, item.getCategoryId());
+            ps.executeUpdate();
+        }
+    }
 }

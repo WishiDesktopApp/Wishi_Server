@@ -30,6 +30,14 @@ public class Item {
         this.categoryId = categoryId;
     }
 
+    public Item(String name, BigDecimal price, String description, String imageUrl, int categoryId) {
+        this.name = name;
+        this.price = price;
+        this.description = description;
+        this.imageUrl = imageUrl;
+        this.categoryId = categoryId;
+    }
+
     public int getItemId() {
         return itemId;
     }
@@ -77,5 +85,5 @@ public class Item {
     public void setCategoryId(int categoryId) {
         this.categoryId = categoryId;
     }
-    
+
 }
