@@ -1,5 +1,6 @@
 package com.mycompany.wishiserver.controller;
 
+import com.mycompany.wishiserver.Utils.DialogUtils;
 import com.mycompany.wishiserver.App;
 import com.mycompany.wishiserver.model.Server;
 import java.io.IOException;
@@ -13,7 +14,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 
 
-public class ClientsStatus {
+public class ClientsStatusController {
     
     
     @FXML

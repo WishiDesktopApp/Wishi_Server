@@ -17,19 +17,19 @@ import javafx.scene.control.ListCell;
  *
  * @author mohme
  */
-public class ItemListCell extends ListCell<Item> {
+public class ItemListCellController extends ListCell<Item> {
     
     private final Map<Integer, String> categoryNames;
     private final Runnable onItemUpdated;
     private  Node root;
     private  CategoryItemRowController rowController;
 
-    public ItemListCell(Map<Integer, String> categoryNames, Runnable onItemUpdated) {
+    public ItemListCellController(Map<Integer, String> categoryNames, Runnable onItemUpdated) {
         this.categoryNames = categoryNames;
         this.onItemUpdated = onItemUpdated;
         try {
             FXMLLoader loader = new FXMLLoader(
-                    ItemListCell.class.getResource("/com/mycompany/wishiserver/view/category-item-row.fxml"));
+                    ItemListCellController.class.getResource("/com/mycompany/wishiserver/view/category-item-row.fxml"));
             root = loader.load();
             rowController = loader.getController();
         } catch (IOException ex) {

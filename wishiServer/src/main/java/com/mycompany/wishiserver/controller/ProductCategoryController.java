@@ -1,4 +1,5 @@
 package com.mycompany.wishiserver.controller;
+import com.mycompany.wishiserver.Utils.DialogUtils;
 import com.mycompany.wishiserver.App;
 import com.mycompany.wishiserver.model.Category;
 import com.mycompany.wishiserver.model.Item;
@@ -32,7 +33,7 @@ import javafx.scene.image.ImageView;
 import javafx.stage.FileChooser;
 
 
-public class ProductCategory {
+public class ProductCategoryController {
 
     @FXML
     private Button navProductCategoryButton;
@@ -138,7 +139,7 @@ public class ProductCategory {
     }
 
     private void updateServerUI() {
-        ClientsStatus.updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel,
+        ClientsStatusController.updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel,
                 stopServerGracefullyButton);
     }
 
@@ -162,7 +163,7 @@ public class ProductCategory {
 
         // The row layout comes from category-item-row xml file, nothing is built here
 
-        catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames(), this::loadItems));
+        catalogListView.setCellFactory(lv -> new ItemListCellController(data.getCategoryNames(), this::loadItems));
         
         allItems.setAll(items);
         
@@ -266,19 +267,20 @@ public class ProductCategory {
             boolean success = new ProductService().insertProduct(newItem);
 
             if (success) {
-                showAlert("Success", "Product added successfully!");
+                // TODO : Handling Error messages
+                //showAlert("Success", "Product added successfully!");
                 clearFields();
                 loadItems();
             }
 
         } catch (NumberFormatException e) {
-            showAlert("Error", "Please enter a valid price.");
+            //showAlert("Error", "Please enter a valid price.");
 
         } catch (IllegalArgumentException e) {
-            showAlert("Error", e.getMessage());
+            //showAlert("Error", e.getMessage());
 
         } catch (RuntimeException e) {
-            showAlert("Error", "Failed to insert product.");
+            //showAlert("Error", "Failed to insert product.");
             e.printStackTrace();
         }
     }
@@ -332,16 +334,6 @@ public class ProductCategory {
         }
     }
 
-    private void showAlert(String title, String message) {
-
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-
-        alert.showAndWait();
-    }
 
     private void clearFields() {
 
