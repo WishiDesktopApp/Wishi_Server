@@ -1,6 +1,7 @@
 package com.mycompany.wishiserver.controller;
 
 import com.mycompany.wishiserver.Utils.DialogUtils;
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.App;
 import com.mycompany.wishiserver.model.Server;
 import java.io.IOException;
@@ -66,6 +67,7 @@ public class ClientsStatusController {
     private void initialize() {
         Platform.runLater(() -> navClientsButton.requestFocus());
         updateServerUI();
+        ServerLogger.attachLogView(eventLogTextArea);
     }
 
     private void updateServerUI() {
@@ -103,12 +105,7 @@ public class ClientsStatusController {
 
     @FXML
     private void handleStopServerGracefully(ActionEvent event) {
-        boolean started = Server.toggleServer();
+        Server.toggleServer();
         updateServerUI();
-        if (started) {
-            eventLogTextArea.appendText("Server started on port " + Server.PORT + ".\n");
-        } else {
-            eventLogTextArea.appendText("Server stopped gracefully.\n");
-        }
     }
 }

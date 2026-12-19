@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.model;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -55,7 +56,7 @@ public class Server extends Thread {
     public void run() {
         try {
             serverSocket = new ServerSocket(PORT);
-            System.out.println("Server Started on port " + PORT + "!");
+            ServerLogger.log("SERVER", "Server started on port " + PORT + ".");
 
             while (running) {
                 try {
@@ -63,12 +64,14 @@ public class Server extends Thread {
                     new ClientHandler(socket);
                 } catch (IOException ex) {
                     if (running) {
+                        ServerLogger.log("ERROR", "Error accepting client: " + ex.getMessage());
                         System.getLogger(Server.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
                     }
                 }
             }
         } catch (IOException ex) {
             running = false;
+            ServerLogger.log("ERROR", "Failed to start server on port " + PORT + ": " + ex.getMessage());
             System.getLogger(Server.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
     }
@@ -89,6 +92,7 @@ public class Server extends Thread {
                 client.cleanup();
             }
         }
+        ServerLogger.log("SERVER", "Server stopped gracefully.");
     }
 }
 
@@ -109,8 +113,10 @@ class ClientHandler extends Thread {
             in = new ObjectInputStream(clientSocket.getInputStream());
 
             clientsVector.add(this);
+            ServerLogger.log("CLIENT", "Client connected: " + clientSocket.getRemoteSocketAddress());
             start();
         } catch (IOException ex) {
+            ServerLogger.log("ERROR", "Client connection setup failed: " + ex.getMessage());
             System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             cleanup();
         }
@@ -133,6 +139,8 @@ class ClientHandler extends Thread {
     }
 
     private Object handleRequest(Object request) {
+        ServerLogger.log("CLIENT", "Request received from " + clientSocket.getRemoteSocketAddress()
+                + ": " + request.getClass().getSimpleName());
         // Here you will check the request from the client,
         // call your database/DAO methods (using your teammate's mapped classes),
         // and return the result object (User, List<Wish>, boolean, etc.)
@@ -140,7 +148,9 @@ class ClientHandler extends Thread {
     }
 
     void cleanup() {
-        clientsVector.remove(this);
+        if (clientsVector.remove(this)) {
+            ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());
+        }
         try {
             if (in != null)
                 in.close();
