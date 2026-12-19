@@ -1,27 +1,21 @@
 package com.mycompany.wishiserver.controller;
-
 import com.mycompany.wishiserver.App;
-import com.mycompany.wishiserver.dao.CategoryDAO;
-import com.mycompany.wishiserver.dao.ItemDAO;
 import com.mycompany.wishiserver.model.Category;
 import com.mycompany.wishiserver.model.Item;
 import com.mycompany.wishiserver.model.ItemListData;
-import com.mycompany.wishiserver.model.ItemService;
 import com.mycompany.wishiserver.model.Server;
 import com.mycompany.wishiserver.service.CategoryService;
 import com.mycompany.wishiserver.service.ProductService;
-
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.sql.SQLException;
-import java.util.HashMap;
+
 import java.util.List;
-import java.util.Map;
+
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.concurrent.Task;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -101,7 +95,7 @@ public class ProductCategory {
 
     private File selectedImage;
 
-    private ItemService itemService = new ItemService();
+    private ProductService productService = new ProductService();
 
     @FXML
     private void initialize() {
@@ -140,7 +134,7 @@ public class ProductCategory {
 
     private void loadItems() {
 
-        itemService.loadCatalogAsync()
+        productService.loadCatalogAsync()
                 .thenAccept(data -> Platform.runLater(() -> showItems(data)))
                 .exceptionally(ex -> {
 
