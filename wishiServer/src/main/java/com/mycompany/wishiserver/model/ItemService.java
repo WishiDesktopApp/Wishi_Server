@@ -8,6 +8,7 @@ import com.mycompany.wishiserver.dao.CategoryDAO;
 import com.mycompany.wishiserver.dao.ItemDAO;
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -34,12 +35,10 @@ public class ItemService {
      
         public ItemListData loadCatalog() throws SQLException {
          
-         Map<Integer, String> categoryNames = new HashMap<>();
-        for (Category category : categoryDAO.getAllCategories()) {
-            categoryNames.put(category.getCategoryId(), category.getName());
-        }
+            List<Category> categories = categoryDAO.getAllCategories();
+            List<Item> items = itemDAO.getAllItems();
      
-          return new ItemListData(itemDAO.getAllItems(), categoryNames);
+          return new ItemListData(items, categories);
        }
      
         public CompletableFuture<ItemListData> loadCatalogAsync() {
