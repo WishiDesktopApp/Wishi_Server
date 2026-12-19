@@ -119,13 +119,8 @@ public class ProductCategoryController {
             productCategoryComboBox.setItems(categories);
 
         } catch (RuntimeException e) {
+            DialogUtils.showError("Database Error", "Could not load categories. Please try again.", e);
 
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Database Error");
-            alert.setHeaderText("Categories Loading Failed");
-            alert.setContentText("Could not load categories. Please try again.");
-            alert.showAndWait();
-            e.printStackTrace();
         }
     }
 
@@ -154,7 +149,7 @@ public class ProductCategoryController {
 
         // The row layout comes from category-item-row xml file, nothing is built here
 
-        catalogListView.setCellFactory(lv -> new ItemListCellController(data.getCategoryNames(), this::loadItems));
+        catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames(), this::loadItems));
         
         allItems.setAll(items);
         
@@ -272,7 +267,7 @@ public class ProductCategoryController {
 
         } catch (RuntimeException e) {
             //showAlert("Error", "Failed to insert product.");
-            e.printStackTrace();
+            //e.printStackTrace();
         }
     }
 
@@ -314,6 +309,17 @@ public class ProductCategoryController {
         }
     }
     
+    private void updateAveragePrice() {
+        int total = 0;
+        for (Item item : filteredItems) {          
+            if (item.getPrice() != null) {
+                total += item.getPrice().intValue();
+            }
+        }
+        int count = filteredItems.size();
+        averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
+    }
+    
     private void applyFilter() {
         
         Category selected = filterCategoryComboBox.getValue();
@@ -330,6 +336,7 @@ public class ProductCategoryController {
         });
 
         CategoryInventoryTitleLabel.setText("Category Inventory (" + filteredItems.size() + ")");
+        updateAveragePrice();
     }
 
     @FXML
