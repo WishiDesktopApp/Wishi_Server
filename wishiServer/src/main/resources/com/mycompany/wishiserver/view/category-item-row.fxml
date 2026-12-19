@@ -26,6 +26,6 @@
         <Region HBox.hgrow="ALWAYS" />
         <Label fx:id="itemPriceLabel" />
         <Button fx:id="editItemButton" onAction="#editItemAction" text="✎" />
-        <Button fx:id="deleteItemButton" text="🗑" />
+        <Button fx:id="deleteItemButton" onAction="#deleteItemAction" text="🗑" />
     </HBox>
 </VBox>
