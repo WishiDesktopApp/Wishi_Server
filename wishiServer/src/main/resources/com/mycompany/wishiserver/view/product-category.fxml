@@ -128,27 +128,16 @@
                         <TextArea fx:id="productDescriptionArea" prefRowCount="3" promptText="Short description..." wrapText="true" />
                         <VBox spacing="8.0" styleClass="product-image-section">
 
-                            <Label text="Product Image" styleClass="section-label"/>
+                            <Label styleClass="section-label" text="Product Image" />
 
                             <HBox alignment="CENTER_LEFT" spacing="12.0">
 
-                                <ImageView fx:id="productImageView"
-                                        fitWidth="110.0"
-                                        fitHeight="110.0"
-                                        preserveRatio="false"
-                                        smooth="true"
-                                        styleClass="product-image-preview"/>
+                                <ImageView fx:id="productImageView" fitHeight="110.0" fitWidth="110.0" preserveRatio="false" smooth="true" styleClass="product-image-preview" />
 
                                 <VBox spacing="8.0">
-                                    <Button fx:id="chooseImageButton"
-                                            onAction="#handleChooseImage"
-                                            text="Choose Image"
-                                            styleClass="choose-image-button"/>
+                                    <Button fx:id="chooseImageButton" onAction="#handleChooseImage" styleClass="choose-image-button" text="Choose Image" />
 
-                                    <Label fx:id="imageNameLabel"
-                                        text="No image selected"
-                                        wrapText="true"
-                                        styleClass="image-name-label"/>
+                                    <Label fx:id="imageNameLabel" styleClass="image-name-label" text="No image selected" wrapText="true" />
                                 </VBox>
 
                             </HBox>
@@ -171,7 +160,7 @@
                         <HBox alignment="CENTER_LEFT" spacing="10.0">
                             <Label fx:id="CategoryInventoryTitleLabel" text="Category Inventory (6)" />
                             <Region HBox.hgrow="ALWAYS" />
-                            <TextField fx:id="filterCatalogField" onKeyReleased="#handleFilterCategory" promptText="Filter category..." />
+                            <TextField fx:id="searchIteamFiled" onAction="#handleFilterCategory" onKeyReleased="#searchForItem" promptText="Serach item.." />
                             <ComboBox fx:id="filterCategoryComboBox" onAction="#handleFilterCategory" prefWidth="110.0" promptText="All" />
                         </HBox>
 
