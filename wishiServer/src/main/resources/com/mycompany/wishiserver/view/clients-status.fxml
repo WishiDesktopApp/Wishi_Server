@@ -105,7 +105,7 @@
                     </VBox>
                 </HBox>
 
-                <!-- Connected JavaFX Clients Table -->
+                <!-- Users Table -->
                 <VBox spacing="8.0">
                     <padding>
                         <Insets bottom="14.0" left="14.0" right="14.0" top="12.0" />
@@ -119,17 +119,24 @@
 
                     <Separator />
 
-                    <TableView fx:id="clientsTableView" prefHeight="240.0">
-                        <columns>
-                            <TableColumn fx:id="sessionColumn" prefWidth="95.0" text="Session" />
-                            <TableColumn fx:id="clientHostColumn" prefWidth="135.0" text="Client Host" />
-                            <TableColumn fx:id="ipPortColumn" prefWidth="165.0" text="IP : Port" />
-                            <TableColumn fx:id="userColumn" prefWidth="210.0" text="User" />
-                            <TableColumn fx:id="currentViewColumn" prefWidth="185.0" text="Current View" />
-                            <TableColumn fx:id="statusColumn" prefWidth="100.0" text="Status" />
-                            <TableColumn fx:id="actionColumn" prefWidth="120.0" text="Action" />
-                        </columns>
-                    </TableView>
+                    <!-- The Action column shows a "Drop Session" button for each row.
+                         The button layout is in drop-session-cell.fxml -->
+                    
+                      <TableView fx:id="clientsTableView" prefHeight="240.0">
+                          
+                          <columns>
+                              <TableColumn fx:id="userIdColumn" prefWidth="100.0" text="User ID" />
+                              <TableColumn fx:id="userNameColumn" prefWidth="260.0" text="User Name" />
+                              <TableColumn fx:id="birthDateColumn" prefWidth="140.0" text="Birth Date" />
+                              <TableColumn fx:id="userStatusColumn" prefWidth="140.0" text="Status" />
+                              <TableColumn fx:id="actionColumn" prefWidth="160.0" text="Action" />
+                              
+                              
+                          </columns>
+                        </TableView>  
+                        
+                   
+                          
                 </VBox>
 
                 <!-- Live Server Event & Transaction Log -->

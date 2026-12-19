@@ -15,15 +15,19 @@ public class User {
     private String name;
     private String password;
     private LocalDate birthDate;
+    
+    public static final int STATUS_OFFLINE = 0;
+    public static final int STATUS_ONLINE = 1;
+    private int status;
 
-    public User() {
-    }
+    public User() {}
 
-    public User(int userId, String name, String password, LocalDate birthDate) {
+    public User(int userId, String name, String password, LocalDate birthDate , int status) {
         this.userId = userId;
         this.name = name;
         this.password = password;
         this.birthDate = birthDate;
+        this.status = status;
     }
 
     public int getUserId() {
@@ -56,6 +60,22 @@ public class User {
 
     public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
+    }
+    
+    public void setStatus(int status){
+    
+        this.status = status;
+        
+    }
+    
+    public int getStatus(){
+    
+        return this.status;
+    }
+    
+    public boolean isOnline(){
+     
+        return status == STATUS_ONLINE;
     }
     
 }
