@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.dao;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.database.DBConnection;
 import com.mycompany.wishiserver.model.Category;
 import java.sql.Connection;
@@ -46,6 +47,9 @@ public class CategoryDAO {
             ps.setString(1, category.getName());
 
             int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) {
+                ServerLogger.log("DB", "Added category: " + category.getName());
+            }
             return rowsAffected > 0;
         }
     }

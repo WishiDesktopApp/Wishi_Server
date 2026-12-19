@@ -1,6 +1,7 @@
 
 package com.mycompany.wishiserver.service;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +33,7 @@ public class ProductService {
             itemDAO.insertItem(item);
             return true;
         } catch (SQLException e) {
+            ServerLogger.log("ERROR", "Failed to insert item '" + item.getName() + "': " + e.getMessage());
             e.printStackTrace();
             return false;
         }
@@ -51,6 +53,7 @@ public class ProductService {
             try {
                 return loadCatalog();
             } catch (Exception e) {
+                ServerLogger.log("ERROR", "Failed to load catalog: " + e.getMessage());
                 throw new CompletionException(e);
             }
         }, DB_EXECUTOR);

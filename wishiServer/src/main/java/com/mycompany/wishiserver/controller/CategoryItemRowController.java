@@ -5,6 +5,7 @@
 package com.mycompany.wishiserver.controller;
 
 import com.mycompany.wishiserver.Utils.DialogUtils;
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.dao.ItemDAO;
 import com.mycompany.wishiserver.model.Item;
 import java.net.URL;
@@ -115,6 +116,7 @@ public class CategoryItemRowController implements Initializable {
                 onItemUpdated.run(); // to refresh the list in the parent controller
             }
         } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to update item #" + updatedItem.getItemId() + ": " + ex.getMessage());
             DialogUtils.showError("Database Error", "Couldn't update item in the database.", ex);
         }
     }
@@ -141,6 +143,7 @@ public class CategoryItemRowController implements Initializable {
                 onItemUpdated.run(); // to refresh the list in the parent controller
             }
         } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to delete item #" + currentItem.getItemId() + ": " + ex.getMessage());
             DialogUtils.showError("Database Error", "Couldn't delete item from the database.", ex);
         }
     }

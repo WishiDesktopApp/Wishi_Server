@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.dao;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.database.DBConnection;
 import com.mycompany.wishiserver.model.Item;
 import java.sql.Connection;
@@ -49,6 +50,9 @@ public class ItemDAO {
                 PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, itemId);
             int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) {
+                ServerLogger.log("DB", "Deleted item #" + itemId);
+            }
             return rowsAffected > 0;
         }
     }
@@ -65,6 +69,11 @@ public class ItemDAO {
             ps.setInt(6, item.getItemId());
 
             int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) {
+                ServerLogger.log("DB", "Updated item #" + item.getItemId()
+                        + " (" + item.getName() + ", price=" + item.getPrice()
+                        + ", categoryId=" + item.getCategoryId() + ")");
+            }
             return rowsAffected > 0;
         }
     }
@@ -79,6 +88,8 @@ public class ItemDAO {
             ps.setString(4, item.getImageUrl());
             ps.setInt(5, item.getCategoryId());
             ps.executeUpdate();
+            ServerLogger.log("DB", "Inserted item: " + item.getName()
+                    + " (price=" + item.getPrice() + ", categoryId=" + item.getCategoryId() + ")");
         }
     }
 }

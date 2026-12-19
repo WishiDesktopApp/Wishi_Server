@@ -1,5 +1,6 @@
 package com.mycompany.wishiserver.service;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ public class CategoryService {
         try {
             return categoryDAO.getAllCategories();
         } catch (SQLException e) {
+            ServerLogger.log("ERROR", "Failed to load categories: " + e.getMessage());
             throw new RuntimeException("Failed to load categories", e);
         }
     }
@@ -22,6 +24,7 @@ public class CategoryService {
         try {
             return categoryDAO.addCategory(category);
         } catch (SQLException e) {
+            ServerLogger.log("ERROR", "Failed to add category '" + category.getName() + "': " + e.getMessage());
             throw new RuntimeException("Failed to add category", e);
         }
     }
