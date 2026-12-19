@@ -68,23 +68,15 @@ public class ProductCategoryController {
     @FXML
     private Button insertProductButton;
     @FXML
+    private TextField newCategoryNameField;
+    @FXML
+    private Button addCategoryButton;
+    @FXML
     private Label CategoryInventoryTitleLabel;
     @FXML
     private TextField filterCatalogField;
     @FXML
     private ComboBox<Category> filterCategoryComboBox;
-    @FXML
-    private TableView<?> catalogTableView;
-    @FXML
-    private TableColumn<?, ?> itemIdColumn;
-    @FXML
-    private TableColumn<?, ?> itemNameColumn;
-    @FXML
-    private TableColumn<?, ?> itemCategoryColumn;
-    @FXML
-    private TableColumn<?, ?> itemPriceColumn;
-    @FXML
-    private TableColumn<?, ?> itemActionsColumn;
 
     
     @FXML
@@ -106,7 +98,6 @@ public class ProductCategoryController {
     private File selectedImage;
 
     private ProductService productService = new ProductService();
-
     @FXML
     private void initialize() {
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
@@ -288,6 +279,39 @@ public class ProductCategoryController {
     @FXML
     private void handleFilterCategory(ActionEvent event) {
        applyFilter();
+    }
+
+    @FXML
+    private void handleAddCategory(ActionEvent event) {
+        String name = newCategoryNameField.getText() == null
+                ? "" : newCategoryNameField.getText().trim();
+
+        if (name.isEmpty()) {
+            DialogUtils.showError(
+                    "Invalid Input",
+                    "Category name cannot be empty.",
+                    new IllegalArgumentException("Please enter a category name."));
+            return;
+        }
+
+        Category newCategory = new Category();
+        newCategory.setName(name);
+
+        try {
+            boolean success = new CategoryService().addCategory(newCategory);
+            if (!success) {
+                DialogUtils.showError(
+                        "Insert Failed",
+                        "Category could not be added.",
+                        new Exception("No rows were inserted."));
+                return;
+            }
+            newCategoryNameField.clear();
+            loadCategories();
+            loadItems();
+        } catch (RuntimeException e) {
+            DialogUtils.showError("Database Error", "Failed to add category.", e);
+        }
     }
     
     private void applyFilter() {

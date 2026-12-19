@@ -17,4 +17,12 @@ public class CategoryService {
             throw new RuntimeException("Failed to load categories", e);
         }
     }
+
+    public boolean addCategory(Category category) {
+        try {
+            return categoryDAO.addCategory(category);
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to add category", e);
+        }
+    }
 }

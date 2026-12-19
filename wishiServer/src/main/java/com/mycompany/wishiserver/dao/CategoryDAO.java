@@ -21,6 +21,7 @@ public class CategoryDAO {
     
     private static final String SELECT_ALL
             = "SELECT category_id, name FROM CATEGORY ORDER BY category_id";
+    private static final String INSERT_QUERY = "INSERT INTO CATEGORY (name) VALUES (?)";
 
     public List<Category> getAllCategories() throws SQLException {
         List<Category> categories = new ArrayList<>();
@@ -36,6 +37,17 @@ public class CategoryDAO {
             }
         }
         return categories;
+    }
+
+    public boolean addCategory(Category category) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
+
+            ps.setString(1, category.getName());
+
+            int rowsAffected = ps.executeUpdate();
+            return rowsAffected > 0;
+        }
     }
     
 }

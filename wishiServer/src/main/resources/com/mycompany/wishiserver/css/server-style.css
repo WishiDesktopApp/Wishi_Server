@@ -302,7 +302,8 @@ BUTTONS
 -fx-background-color: #F5C638;
 }
 
-#insertProductButton {
+#insertProductButton,
+#addCategoryButton {
 -fx-background-color: #3EC1C5;
 -fx-text-fill: #FFFFFF;
 -fx-font-size: 12px;
@@ -313,7 +314,8 @@ BUTTONS
 -fx-effect: dropshadow(gaussian, rgba(62, 193, 197, 0.30), 6, 0, 0, 2);
 }
 
-#insertProductButton:hover {
+#insertProductButton:hover,
+#addCategoryButton:hover {
 -fx-background-color: #31AEB2;
 }
 
