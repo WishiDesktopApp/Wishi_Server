@@ -150,7 +150,7 @@ public class ClientsStatusController {
         userNameColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.28));
         birthDateColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.20));
         userStatusColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.18));
-        actionColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.24));        
+        actionColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.22));        
     }
     
     
