@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane stylesheets="@../css/server-style.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.wishiserver.controller.ProductCategoryController">
+
+    <!-- Left Sidebar Navigation -->
+    <left>
+        <VBox prefWidth="230.0" spacing="12.0">
+            <padding>
+                <Insets bottom="16.0" left="12.0" right="12.0" top="16.0" />
+            </padding>
+
+            <VBox spacing="2.0">
+            <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../image/logo.png" />
+               </image>
+            </ImageView>
+            </VBox>
+
+            <VBox spacing="6.0">
+                <Button fx:id="navClientsButton" maxWidth="Infinity" onAction="#handleShowClients" text="Clients Status" />
+                <Button fx:id="navProductCategoryButton" maxWidth="Infinity" onAction="#handleShowProductCategory" text="Product Category" />
+            </VBox>
+
+            <VBox spacing="6.0">
+                <padding>
+                    <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="daemonStatusLabel" />
+                </HBox>
+                <Label fx:id="endpointLabel" />
+                <Label fx:id="threadPoolLabel" />
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- Main Content Area -->
+    <center>
+        <ScrollPane fitToWidth="true">
+            <VBox spacing="14.0">
+                <padding>
+                    <Insets bottom="18.0" left="18.0" right="18.0" top="16.0" />
+                </padding>
+
+                <!-- Top Header Bar (with Stop Server action above the screen) -->
+                <VBox spacing="8.0">
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label text="SCR-12 • Product Category Dashboard" />
+                        <Label fx:id="headerServerStatusLabel" text="SERVER RUNNING" />
+                        <Label fx:id="headerEndpointLabel" text="192.168.1.10:5555" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button fx:id="stopServerGracefullyButton" onAction="#handleStopServerGracefully" text="Stop Server Gracefully" />
+                    </HBox>
+
+                    <Label text="Server-Managed Product Catalog Dashboard" />
+                </VBox>
+
+                <!-- Summary Cards Row -->
+                <HBox spacing="12.0">
+                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                        <padding>
+                            <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                        </padding>
+                        <Label text="Category Prouducts" />
+                        <HBox alignment="BASELINE_LEFT" spacing="6.0">
+                            <Label fx:id="catalogProductsCountLabel" text="6" />
+                            <Label text="active items" />
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                        <padding>
+                            <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                        </padding>
+                        <Label text="Average Category Price" />
+                        <HBox alignment="BASELINE_LEFT" spacing="6.0">
+                            <Label fx:id="averageCatalogPriceLabel" text="967" />
+                            <Label text="EGP" />
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                        <padding>
+                            <Insets bottom="12.0" left="14.0" right="14.0" top="12.0" />
+                        </padding>
+                        <Label text="PRICE SNAPSHOT POLICY" />
+                        <Label fx:id="priceSnapshotPolicyLabel" text="BR-09 Immutable WishItem Prices" />
+                    </VBox>
+                </HBox>
+
+                <!-- Main Split: Add Product Form + Catalog Inventory -->
+                <HBox spacing="14.0">
+                    <!-- Add Product to Catalog -->
+                    <VBox prefWidth="340.0" spacing="10.0">
+                        <padding>
+                            <Insets bottom="14.0" left="14.0" right="14.0" top="12.0" />
+                        </padding>
+
+                        <Label text="Add Product to Category " />
+                        <Label wrapText="true" />
+
+                        <TextField fx:id="productNameField" promptText="Product Name (e.g., Apple AirPods Pro 2)" />
+
+                        <HBox spacing="8.0">
+                            <TextField fx:id="productPriceField" promptText="Price (EGP)" HBox.hgrow="ALWAYS" />
+                            <ComboBox fx:id="productCategoryComboBox" prefWidth="140.0" promptText="Electronics" />
+                        </HBox>
+
+                        <TextArea fx:id="productDescriptionArea" prefRowCount="3" promptText="Short description..." wrapText="true" />
+                        <VBox spacing="8.0" styleClass="product-image-section">
+
+                            <Label styleClass="section-label" text="Product Image" />
+
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+
+                                <ImageView fx:id="productImageView" fitHeight="110.0" fitWidth="110.0" preserveRatio="false" smooth="true" styleClass="product-image-preview" />
+
+                                <VBox spacing="8.0">
+                                    <Button fx:id="chooseImageButton" onAction="#handleChooseImage" styleClass="choose-image-button" text="Choose Image" />
+
+                                    <Label fx:id="imageNameLabel" styleClass="image-name-label" text="No image selected" wrapText="true" />
+                                </VBox>
+
+                            </HBox>
+                        </VBox>
+                        <Button fx:id="insertProductButton" maxWidth="Infinity" onAction="#handleInsertProduct" text="+ Insert Product into Category" />
+
+                        <Separator />
+
+                        <Label text="Add New Category" />
+                        <TextField fx:id="newCategoryNameField" promptText="Category Name (e.g., Gadgets)" />
+                        <Button fx:id="addCategoryButton" maxWidth="Infinity" onAction="#handleAddCategory" text="+ Add New Category" />
+                    </VBox>
+
+                    <!-- Catalog Inventory -->
+                    <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+                        <padding>
+                            <Insets bottom="14.0" left="14.0" right="14.0" top="12.0" />
+                        </padding>
+
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                            <Label fx:id="CategoryInventoryTitleLabel" text="Category Inventory (6)" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <TextField fx:id="searchIteamFiled" onAction="#handleFilterCategory" onKeyReleased="#searchForItem" promptText="Serach item.." />
+                            <ComboBox fx:id="filterCategoryComboBox" onAction="#handleFilterCategory" prefWidth="110.0" promptText="All" />
+                        </HBox>
+
+                        <Separator />
+
+                        <!-- Scrollable product list (ListView scrolls by itself).
+                             Each row layout is in category-item-row.fxml -->
+                        <ListView fx:id="catalogListView" prefHeight="320.0" VBox.vgrow="ALWAYS" />
+                    </VBox>
+                </HBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+
+</BorderPane>

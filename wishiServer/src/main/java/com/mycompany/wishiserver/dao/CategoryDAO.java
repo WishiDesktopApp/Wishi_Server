@@ -1,0 +1,57 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package com.mycompany.wishiserver.dao;
+
+import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.database.DBConnection;
+import com.mycompany.wishiserver.model.Category;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ * @author mohme
+ */
+public class CategoryDAO {
+    
+    private static final String SELECT_ALL
+            = "SELECT category_id, name FROM CATEGORY ORDER BY category_id";
+    private static final String INSERT_QUERY = "INSERT INTO CATEGORY (name) VALUES (?)";
+
+    public List<Category> getAllCategories() throws SQLException {
+        List<Category> categories = new ArrayList<>();
+
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(SELECT_ALL);
+                ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                categories.add(new Category(
+                        rs.getInt("category_id"),
+                        rs.getString("name")));
+            }
+        }
+        return categories;
+    }
+
+    public boolean addCategory(Category category) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
+
+            ps.setString(1, category.getName());
+
+            int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) {
+                ServerLogger.log("DB", "Added category: " + category.getName());
+            }
+            return rowsAffected > 0;
+        }
+    }
+    
+}
