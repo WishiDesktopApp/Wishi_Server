@@ -74,6 +74,7 @@ public class ClientsStatusController {
     @FXML
     private void initialize() {
         Platform.runLater(() -> navClientsButton.requestFocus());
+        Server.setOnStateChanged(this::updateServerUI);
         updateServerUI();
         resizeTableColumns();
         setupColumnValues();
