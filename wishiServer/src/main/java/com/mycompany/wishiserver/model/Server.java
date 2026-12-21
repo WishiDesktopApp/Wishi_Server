@@ -1,27 +1,47 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.wishiserver.model;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.network.Request;
+import com.mycompany.wishiserver.network.Response;
+import com.mycompany.wishiserver.service.UserService;
+import jakarta.json.bind.Jsonb;
+import jakarta.json.bind.JsonbBuilder;
+import jakarta.json.bind.JsonbException;
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.util.Vector;
+import javafx.application.Platform;
 
 public class Server extends Thread {
 
     public static final int PORT = 5005;
     private static Server instance;
+    private static Runnable onStateChanged;
 
     private ServerSocket serverSocket;
     private boolean running = true;
 
+    public static void setOnStateChanged(Runnable callback) {
+        onStateChanged = callback;
+    }
+
+    private static void notifyStateChanged() {
+        Runnable callback = onStateChanged;
+        if (callback != null) {
+            Platform.runLater(callback);
+        }
+    }
+
     public static synchronized void startServer() {
-        if (instance == null || !instance.isAlive()) { //isAlive() is a function related to thread class
+        if (instance == null || !instance.isAlive()) {
             instance = new Server();
             instance.setDaemon(true);
             instance.start();
@@ -52,16 +72,25 @@ public class Server extends Thread {
         return ClientHandler.clientsVector.size();
     }
 
+    private static synchronized void clearFailedInstance(Server failed) {
+        if (instance == failed) {
+            instance = null;
+        }
+    }
+
     @Override
     public void run() {
         try {
-            serverSocket = new ServerSocket(PORT);
+            serverSocket = new ServerSocket();
+            serverSocket.setReuseAddress(true);
+            serverSocket.bind(new InetSocketAddress(PORT));
             ServerLogger.log("SERVER", "Server started on port " + PORT + ".");
+            notifyStateChanged();
 
             while (running) {
                 try {
                     Socket socket = serverSocket.accept();
-                    new ClientHandler(socket);
+                    new ClientHandler(socket, Server::notifyStateChanged);
                 } catch (IOException ex) {
                     if (running) {
                         ServerLogger.log("ERROR", "Error accepting client: " + ex.getMessage());
@@ -71,8 +100,10 @@ public class Server extends Thread {
             }
         } catch (IOException ex) {
             running = false;
+            clearFailedInstance(this);
             ServerLogger.log("ERROR", "Failed to start server on port " + PORT + ": " + ex.getMessage());
             System.getLogger(Server.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            notifyStateChanged();
         }
     }
 
@@ -93,27 +124,37 @@ public class Server extends Thread {
             }
         }
         ServerLogger.log("SERVER", "Server stopped gracefully.");
+        notifyStateChanged();
     }
 }
 
 class ClientHandler extends Thread {
 
-    private final Socket clientSocket;
-    private ObjectOutputStream out;
-    private ObjectInputStream in;
+    private static final Jsonb JSONB = JsonbBuilder.create();
     static final Vector<ClientHandler> clientsVector = new Vector<>();
 
-    public ClientHandler(Socket clientSocket) {
+    private final Socket clientSocket;
+    private final Runnable onClientsChanged;
+    private final UserService userService = new UserService();
+    private PrintWriter out;
+    private BufferedReader in;
+    private Integer loggedInUserId;
+
+    public ClientHandler(Socket clientSocket, Runnable onClientsChanged) {
         this.clientSocket = clientSocket;
+        this.onClientsChanged = onClientsChanged;
         try {
-            // IMPORTANT: After Searching Always create ObjectOutputStream BEFORE ObjectInputStream
-            // We can change it later to the tybe that will be good for handling the requests
-            out = new ObjectOutputStream(clientSocket.getOutputStream());
-            out.flush();
-            in = new ObjectInputStream(clientSocket.getInputStream());
+            out = new PrintWriter(
+                    new OutputStreamWriter(clientSocket.getOutputStream(), StandardCharsets.UTF_8),
+                    true);
+            in = new BufferedReader(
+                    new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8));
 
             clientsVector.add(this);
             ServerLogger.log("CLIENT", "Client connected: " + clientSocket.getRemoteSocketAddress());
+            if (onClientsChanged != null) {
+                onClientsChanged.run();
+            }
             start();
         } catch (IOException ex) {
             ServerLogger.log("ERROR", "Client connection setup failed: " + ex.getMessage());
@@ -125,43 +166,89 @@ class ClientHandler extends Thread {
     @Override
     public void run() {
         try {
-            Object request;
-            while ((request = in.readObject()) != null) {
-                Object response = handleRequest(request);
-                out.writeObject(response);
-                out.flush();
+            String requestLine;
+            while ((requestLine = in.readLine()) != null) {
+                Response response = processLine(requestLine);
+                out.println(JSONB.toJson(response));
             }
-        } catch (IOException | ClassNotFoundException ex) {
+        } catch (IOException ex) {
             // Client disconnected or stream closed
         } finally {
             cleanup();
         }
     }
 
-    private Object handleRequest(Object request) {
-        ServerLogger.log("CLIENT", "Request received from " + clientSocket.getRemoteSocketAddress()
-                + ": " + request.getClass().getSimpleName());
-        // Here you will check the request from the client,
-        // call your database/DAO methods (using your teammate's mapped classes),
-        // and return the result object (User, List<Wish>, boolean, etc.)
-        return null;
+    private Response processLine(String requestLine) {
+        try {
+            Request request = JSONB.fromJson(requestLine, Request.class);
+            if (request == null || request.getAction() == null || request.getAction().isBlank()) {
+                return new Response(false, "Invalid request.", null);
+            }
+            return handleRequest(request);
+        } catch (JsonbException ex) {
+            ServerLogger.log("ERROR", "Malformed JSON request from " + clientSocket.getRemoteSocketAddress());
+            return new Response(false, "Invalid JSON format.", null);
+        }
+    }
+
+    private Response handleRequest(Request request) {
+        String action = request.getAction().trim().toUpperCase();
+        ServerLogger.log("CLIENT", "Request from " + clientSocket.getRemoteSocketAddress() + ": " + action);
+
+        switch (action) {
+            case "LOGIN":
+                return handleLogin(request.getData());
+            default:
+                return new Response(false, "Unknown action: " + action, null);
+        }
+    }
+
+    private Response handleLogin(String dataJson) {
+        User credentials;
+        try {
+            credentials = JSONB.fromJson(dataJson, User.class);
+        } catch (JsonbException ex) {
+            return new Response(false, "Invalid login payload.", null);
+        }
+
+        if (credentials == null || credentials.getName() == null || credentials.getName().isBlank()
+                || credentials.getPassword() == null || credentials.getPassword().isEmpty()) {
+            return new Response(false, "Username and password are required.", null);
+        }
+
+        try {
+            User user = userService.login(credentials.getName().trim(), credentials.getPassword());
+            if (user == null) {
+                return new Response(false, "Invalid username or password.", null);
+            }
+            this.loggedInUserId = user.getUserId();
+            return new Response(true, "Login successful.", JSONB.toJson(user));
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Login DB error: " + ex.getMessage());
+            return new Response(false, "Database error while logging in.", null);
+        }
     }
 
     void cleanup() {
         if (clientsVector.remove(this)) {
             ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());
+            if (onClientsChanged != null) {
+                onClientsChanged.run();
+            }
+        }
+        if (loggedInUserId != null) {
+            userService.setOffline(loggedInUserId);
+            loggedInUserId = null;
         }
         try {
-            if (in != null)
+            if (in != null) {
                 in.close();
+            }
         } catch (IOException ex) {
             System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
-        try {
-            if (out != null)
-                out.close();
-        } catch (IOException ex) {
-            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        if (out != null) {
+            out.close();
         }
         try {
             if (clientSocket != null && !clientSocket.isClosed()) {

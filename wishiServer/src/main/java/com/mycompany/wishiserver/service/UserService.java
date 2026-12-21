@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.service;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.dao.UserDAO;
 import com.mycompany.wishiserver.model.User;
 import java.sql.SQLException;
@@ -60,6 +61,19 @@ public class UserService {
                 throw new CompletionException(ex);
             }
         }, DB_EXECUTOR);
+    }
+
+    public User login(String name, String password) throws SQLException {
+        return userDAO.login(name, password);
+    }
+
+    public void setOffline(int userId) {
+        try {
+            userDAO.updateUserStatus(userId, User.STATUS_OFFLINE);
+            ServerLogger.log("DB", "User #" + userId + " set offline.");
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to set user #" + userId + " offline: " + ex.getMessage());
+        }
     }
     
 }

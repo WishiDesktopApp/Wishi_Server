@@ -108,6 +108,7 @@ public class ProductCategoryController {
     @FXML
     private void initialize() {
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
+        Server.setOnStateChanged(this::updateServerUI);
         updateServerUI();
         setupListAndFilter();
         loadItems();
