@@ -35,12 +35,27 @@ public class UserService {
     /**
      
      * The returned future completes with the users, or fails with the SQLException.
-     * (run it background)
+     * 
      */
-    public CompletableFuture<List<User>> loadUsersAsync() {
+    public CompletableFuture<List<User>> loadUsersAsync() { // (run it background)
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return loadUsers();
+            } catch (SQLException ex) {
+                throw new CompletionException(ex);
+            }
+        }, DB_EXECUTOR);
+    }
+    
+    public boolean deleteUser(int userId) throws SQLException {
+        return userDAO.deleteUser(userId);
+    }
+
+    
+    public CompletableFuture<Boolean> deleteUserAsync(int userId) { // (run it background)
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return deleteUser(userId);
             } catch (SQLException ex) {
                 throw new CompletionException(ex);
             }

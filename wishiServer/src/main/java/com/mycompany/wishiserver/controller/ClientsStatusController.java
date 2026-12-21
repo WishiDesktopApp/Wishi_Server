@@ -24,10 +24,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.util.Callback;
 
-
 public class ClientsStatusController {
-    
-    
+
     @FXML
     private Button navClientsButton;
     @FXML
@@ -64,24 +62,24 @@ public class ClientsStatusController {
     private TableColumn<User, String> userNameColumn;
     @FXML
     private TableColumn<User, String> userStatusColumn;
-    
+
     @FXML
     private TableColumn<User, Void> actionColumn;
-    
+
     @FXML
     private TableColumn<User, LocalDate> birthDateColumn;
-    
+
     private final UserService userService = new UserService();
 
     @FXML
     private void initialize() {
         Platform.runLater(() -> navClientsButton.requestFocus());
         updateServerUI();
-        resizeTableColumns(); 
+        resizeTableColumns();
         setupColumnValues();
         loadUsers();
         ServerLogger.attachLogView(eventLogTextArea);
-        actionColumn.setCellFactory(column -> new DropSessionCell(this::dropSession));
+        actionColumn.setCellFactory(column -> new DeleteUserCell(this::deleteUser));
     }
 
     private void updateServerUI() {
@@ -97,7 +95,6 @@ public class ClientsStatusController {
         toggleButton.setText(running ? "Stop Server Gracefully" : "Start Server");
     }
 
-
     @FXML
     private void handleShowClients(ActionEvent event) {
         try {
@@ -112,62 +109,75 @@ public class ClientsStatusController {
         try {
             App.setRoot("product-category");
         } catch (IOException ex) {
-           DialogUtils.showError("Error", "Couldn't open product category screen", ex);
+            DialogUtils.showError("Error", "Couldn't open product category screen", ex);
         }
     }
-
 
     @FXML
     private void handleStopServerGracefully(ActionEvent event) {
         Server.toggleServer();
         updateServerUI();
     }
-    
+
     private void loadUsers() {
         userService.loadUsersAsync()
-            .thenAccept(users -> Platform.runLater(() -> showUsers(users)))
-            .exceptionally(ex -> {
-                ex.printStackTrace(); 
-                Platform.runLater(() -> DialogUtils.showError(
-                        "Couldn't load users",
-                        "Users could not be loaded.",
-                        new Exception("Please check that the database server is running and try again.")));
-                return null;
-            });
-    }  
+                .thenAccept(users -> Platform.runLater(() -> showUsers(users)))
+                .exceptionally(ex -> {
+                    ex.printStackTrace();
+                    Platform.runLater(() -> DialogUtils.showError(
+                            "Couldn't load users",
+                            "Users could not be loaded.",
+                            new Exception("Please check that the database server is running and try again.")));
+                    return null;
+                });
+    }
 
     private void showUsers(List<User> users) {
         clientsTableView.setItems(FXCollections.observableArrayList(users));
     }
-    
-    private void dropSession(User user) {
-      // TODO
+
+    private void deleteUser(User user) {
+        boolean confirmed = DialogUtils.confirm(
+                "Delete user",
+                "Delete \"" + user.getName() + "\" and all of his data? This cannot be undone.");
+        if (!confirmed) {
+            return;
+        }
+        userService.deleteUserAsync(user.getUserId())
+                .thenAccept(deleted -> Platform.runLater(this::loadUsers)) // refresh the table
+                .exceptionally(ex -> {
+                    ex.printStackTrace();
+                    Platform.runLater(() -> DialogUtils.showError(
+                            "Couldn't delete user",
+                            "The user could not be deleted.",
+                            new Exception("Please check that the database server is running and try again.")));
+                    return null;
+                });
     }
-    
+
     private void resizeTableColumns() {
         // Each column takes a share of the table width (the total stays a bit under 100% to leave room for the scrollbar)
         userIdColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.10));
         userNameColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.28));
         birthDateColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.20));
         userStatusColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.18));
-        actionColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.22));        
+        actionColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.22));
     }
-    
-    
+
     private <T> Callback<TableColumn.CellDataFeatures<User, T>, ObservableValue<T>> valueOf(Function<User, T> getter) {
-       return cell -> new ReadOnlyObjectWrapper<>(getter.apply(cell.getValue()));
+        return cell -> new ReadOnlyObjectWrapper<>(getter.apply(cell.getValue()));
     }
+
     private String statusText(User user) {
-       return user.isOnline() ? "Online" : "Offline";
+        return user.isOnline() ? "Online" : "Offline";
     }
-    
+
     private void setupColumnValues() {
         userIdColumn.setCellValueFactory(valueOf(User::getUserId));
         userNameColumn.setCellValueFactory(valueOf(User::getName));
         birthDateColumn.setCellValueFactory(valueOf(User::getBirthDate));
         userStatusColumn.setCellValueFactory(valueOf(this::statusText));
-        actionColumn.setCellFactory(column -> new DropSessionCell(this::dropSession));
+        actionColumn.setCellFactory(column -> new DeleteUserCell(this::deleteUser));
     }
-    
 
 }

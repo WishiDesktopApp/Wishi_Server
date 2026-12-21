@@ -22,6 +22,31 @@ public class UserDAO {
     
     private static final String SELECT_ALL
             = "SELECT user_id, name, birth_date, status FROM USERS ORDER BY user_id";
+    
+    private static final String USER_WISH_LIST_IDS
+            = "(SELECT wish_list_id FROM WISH_LIST WHERE user_id = ?)";
+    private static final String USER_WISH_IDS
+            = "(SELECT wish_id FROM WISH WHERE wish_list_id IN " + USER_WISH_LIST_IDS + ")";
+    private static final String USER_ROOM_IDS
+            = "(SELECT room_id FROM CHAT_ROOM WHERE wish_id IN " + USER_WISH_IDS + ")";
+    
+    private static final String[] DELETE_RELATED_DATA = {
+        "DELETE FROM MESSAGE WHERE room_id IN " + USER_ROOM_IDS,
+        "DELETE FROM MESSAGE WHERE sender_id = ?",
+        "DELETE FROM CHAT_PARTICIPANT WHERE room_id IN " + USER_ROOM_IDS,
+        "DELETE FROM CHAT_PARTICIPANT WHERE user_id = ?",
+        "DELETE FROM CHAT_ROOM WHERE wish_id IN " + USER_WISH_IDS,
+        "DELETE FROM NOTIFICATION WHERE wish_id IN " + USER_WISH_IDS,
+        "DELETE FROM NOTIFICATION WHERE user_id = ?",
+        "DELETE FROM CONTRIBUTION WHERE wish_id IN " + USER_WISH_IDS,
+        "DELETE FROM CONTRIBUTION WHERE contributor_id = ?",
+        "DELETE FROM PURCHASE WHERE wish_id IN " + USER_WISH_IDS,
+        "DELETE FROM WISH WHERE wish_list_id IN " + USER_WISH_LIST_IDS,
+        "DELETE FROM WISH_LIST WHERE user_id = ?",
+        "DELETE FROM FRIENDSHIP WHERE requester_id = ? OR receiver_id = ?"
+    };
+    
+      private static final String DELETE_USER = "DELETE FROM USERS WHERE user_id = ?";
 
     public List<User> getAllUsers() throws SQLException {
         List<User> users = new ArrayList<>();
@@ -46,5 +71,36 @@ public class UserDAO {
         }
         return users;
     }
+    
+     
+    public boolean deleteUser(int userId) throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                for (String sql : DELETE_RELATED_DATA) {
+                    executeUpdate(con, sql, userId);
+                }
+                int deletedUsers = executeUpdate(con, DELETE_USER, userId);
+                con.commit();
+                return deletedUsers > 0;
+            } catch (SQLException ex) {
+                con.rollback();
+                throw ex;
+            }
+        }
+    }
+
+    // Runs one statement; every "?" in it receives the user id
+    private int executeUpdate(Connection con, String sql, int userId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            int parameters = ps.getParameterMetaData().getParameterCount();
+            for (int i = 1; i <= parameters; i++) {
+                ps.setInt(i, userId);
+            }
+            return ps.executeUpdate();
+        }
+    }
+    
+    
     
 }

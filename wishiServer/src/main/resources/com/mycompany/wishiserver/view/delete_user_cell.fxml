@@ -5,6 +5,7 @@
 
 <!-- Layout of the Action cell: one button per table row.
      No fx:controller here: the cell class (DropSessionCell) is the controller. -->
+
 <HBox alignment="CENTER" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
-    <Button fx:id="dropSessionButton" onAction="#handleDropSession" text="Drop Session" />
+    <Button fx:id="deleteUserButton" onAction="#handleDeleteUser" text="Delete User" />
 </HBox>

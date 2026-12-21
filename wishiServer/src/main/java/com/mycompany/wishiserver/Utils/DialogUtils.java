@@ -166,4 +166,13 @@ public class DialogUtils {
         return resultHolder[0];
     }
 
+    public static boolean confirm(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        return alert.showAndWait()
+                .filter(button -> button == ButtonType.OK)
+                .isPresent();
+    }
+
 }
