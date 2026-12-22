@@ -1,0 +1,97 @@
+package com.mycompany.wishiserver.network;
+
+import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.handler.LoginActionHandler;
+import com.mycompany.wishiserver.handler.WishActionHandler;
+import jakarta.json.bind.Jsonb;
+import jakarta.json.bind.JsonbBuilder;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.Vector;
+
+class ClientHandler extends Thread {
+
+    private static final Jsonb JSONB = JsonbBuilder.create();
+    static final Vector<ClientHandler> clientsVector = new Vector<>();
+
+    private final Socket clientSocket;
+    private final Runnable onClientsChanged;
+    private final LoginActionHandler loginHandler = new LoginActionHandler();
+    private final RequestHandler requestHandler =
+            new RequestHandler(loginHandler, new WishActionHandler());
+    private PrintWriter out;
+    private BufferedReader in;
+
+    public ClientHandler(Socket clientSocket, Runnable onClientsChanged) {
+        this.clientSocket = clientSocket;
+        this.onClientsChanged = onClientsChanged;
+        try {
+            out = new PrintWriter(
+                    new OutputStreamWriter(clientSocket.getOutputStream(), StandardCharsets.UTF_8),
+                    true);
+            in = new BufferedReader(
+                    new InputStreamReader(clientSocket.getInputStream(), StandardCharsets.UTF_8));
+
+            clientsVector.add(this);
+            ServerLogger.log("CLIENT", "Client connected: " + clientSocket.getRemoteSocketAddress());
+            if (onClientsChanged != null) {
+                onClientsChanged.run();
+            }
+            start();
+        } catch (IOException ex) {
+            ServerLogger.log("ERROR", "Client connection setup failed: " + ex.getMessage());
+            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            cleanup();
+        }
+    }
+
+    @Override
+    public void run() {
+        try {
+            String requestLine;
+            while ((requestLine = in.readLine()) != null) {
+                Response response = requestHandler.processLine(
+                        requestLine,
+                        String.valueOf(clientSocket.getRemoteSocketAddress()));
+                out.println(JSONB.toJson(response));
+            }
+        } catch (IOException ex) {
+            // Client disconnected or stream closed
+        } finally {
+            cleanup();
+        }
+    }
+
+    void cleanup() {
+        if (clientsVector.remove(this)) {
+            ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());
+            if (onClientsChanged != null) {
+                onClientsChanged.run();
+            }
+        }
+        loginHandler.logout();
+        try {
+            if (in != null) {
+                in.close();
+            }
+        } catch (IOException ex) {
+            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        if (out != null) {
+            out.close();
+        }
+        try {
+            if (clientSocket != null && !clientSocket.isClosed()) {
+                clientSocket.close();
+            }
+        } catch (IOException ex) {
+            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+    }
+}
+

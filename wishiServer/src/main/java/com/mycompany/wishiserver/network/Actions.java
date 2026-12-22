@@ -11,6 +11,13 @@ package com.mycompany.wishiserver.network;
 public class Actions {
     
     public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
+    public static final String SEND_FRIEND_REQUEST = "SEND_FRIEND_REQUEST";
+    public static final String GET_RECEIVED_REQUESTS = "GET_RECEIVED_REQUESTS";
+    public static final String GET_SENT_REQUESTS = "GET_SENT_REQUESTS";
+    public static final String UPDATE_REQUEST_STATUS = "UPDATE_REQUEST_STATUS";
+    public static final String GET_FRIENDS = "GET_FRIENDS";
+    public static final String CHECK_EXISTING_REQUEST = "CHECK_EXISTING_REQUEST";
+    public static final String REMOVE_FRIEND = "REMOVE_FRIEND";
 
     private Actions() {}
     

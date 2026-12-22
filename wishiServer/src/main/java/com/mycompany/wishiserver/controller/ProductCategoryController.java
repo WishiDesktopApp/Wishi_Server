@@ -5,7 +5,7 @@ import com.mycompany.wishiserver.model.Category;
 import com.mycompany.wishiserver.model.Item;
 import com.mycompany.wishiserver.model.ItemFilter;
 import com.mycompany.wishiserver.model.ItemListData;
-import com.mycompany.wishiserver.model.Server;
+import com.mycompany.wishiserver.network.Server;
 import com.mycompany.wishiserver.service.CategoryService;
 import com.mycompany.wishiserver.service.ProductService;
 import java.io.File;
