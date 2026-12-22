@@ -12,6 +12,7 @@ import javafx.scene.control.TextArea;
 
 public class ServerLogger {
 
+    // This will create a log file in the user's home directory under ".wishi-server/server.log"
     private static final Path LOG_FILE =
             Paths.get(System.getProperty("user.home"), ".wishi-server", "server.log");
     private static final DateTimeFormatter FORMATTER =

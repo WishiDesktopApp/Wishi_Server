@@ -12,6 +12,8 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,6 +27,12 @@ public class UserDAO {
             = "SELECT user_id, name, birth_date, status FROM USERS ORDER BY user_id";
     private static final String LOGIN_QUERY
             = "SELECT user_id, name, birth_date, status FROM USERS WHERE name = ? AND password = ?";
+    private static final String CHECK_USERNAME_QUERY
+            = "SELECT 1 FROM USERS WHERE LOWER(name) = LOWER(?)";
+    private static final String INSERT_USER_QUERY
+            = "INSERT INTO USERS (name, password, birth_date, status) VALUES (?, ?, ?, ?)";
+    private static final String INSERT_WISH_LIST_QUERY
+            = "INSERT INTO WISH_LIST (name, description, user_id) VALUES (?, ?, ?)";
     private static final String UPDATE_STATUS_QUERY
             = "UPDATE USERS SET status = ? WHERE user_id = ?";
     
@@ -83,6 +91,62 @@ public class UserDAO {
                 user.setStatus(User.STATUS_ONLINE);
                 ServerLogger.log("DB", "User logged in: " + user.getName() + " (id=" + user.getUserId() + ")");
                 return user;
+            }
+        }
+    }
+
+    public User register(User newUser) throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                if (usernameExists(con, newUser.getName())) {
+                    con.rollback();
+                    ServerLogger.log("DB", "Registration rejected (duplicate username): " + newUser.getName());
+                    return null;
+                }
+
+                int userId;
+                try (PreparedStatement ps = con.prepareStatement(INSERT_USER_QUERY, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setString(1, newUser.getName());
+                    ps.setString(2, newUser.getPassword());
+                    if (newUser.getBirthDate() != null) {
+                        ps.setDate(3, Date.valueOf(newUser.getBirthDate()));
+                    } else {
+                        ps.setNull(3, Types.DATE);
+                    }
+                    ps.setInt(4, User.STATUS_ONLINE);
+                    ps.executeUpdate();
+
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (!keys.next()) {
+                            throw new SQLException("Failed to retrieve generated user_id.");
+                        }
+                        userId = keys.getInt(1);
+                    }
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(INSERT_WISH_LIST_QUERY)) {
+                    ps.setString(1, newUser.getName() + "'s Wish List");
+                    ps.setString(2, "Personal wish list");
+                    ps.setInt(3, userId);
+                    ps.executeUpdate();
+                }
+
+                con.commit();
+                ServerLogger.log("DB", "Registered user: " + newUser.getName() + " (id=" + userId + ")");
+                return new User(userId, newUser.getName(), null, newUser.getBirthDate(), User.STATUS_ONLINE);
+            } catch (SQLException ex) {
+                con.rollback();
+                throw ex;
+            }
+        }
+    }
+
+    private boolean usernameExists(Connection con, String name) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(CHECK_USERNAME_QUERY)) {
+            ps.setString(1, name);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
             }
         }
     }

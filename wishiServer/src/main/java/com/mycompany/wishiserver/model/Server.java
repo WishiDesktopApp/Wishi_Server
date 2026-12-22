@@ -199,8 +199,10 @@ class ClientHandler extends Thread {
         ServerLogger.log("CLIENT", "Request from " + clientSocket.getRemoteSocketAddress() + ": " + action);
 
         switch (action) {
-            case "LOGIN":
+            case Actions.LOGIN:
                 return handleLogin(request.getData());
+            case Actions.REGISTER:
+                return handleRegister(request.getData());
             case Actions.GET_RANDOM_WISH:
                 return handleGetRandomWish(request);
             default:
@@ -211,27 +213,70 @@ class ClientHandler extends Thread {
     private Response handleLogin(String dataJson) {
         User credentials;
         try {
-            credentials = JSONB.fromJson(dataJson, User.class);
-        } catch (JsonbException ex) {
-            return new Response(false, "Invalid login payload.", null);
-        }
-
-        if (credentials == null || credentials.getName() == null || credentials.getName().isBlank()
-                || credentials.getPassword() == null || credentials.getPassword().isEmpty()) {
-            return new Response(false, "Username and password are required.", null);
+            credentials = parseAuthUser(dataJson, 1);
+        } catch (IllegalArgumentException ex) {
+            return new Response(false, ex.getMessage(), null);
         }
 
         try {
-            User user = userService.login(credentials.getName().trim(), credentials.getPassword());
+            User user = userService.login(credentials.getName(), credentials.getPassword());
             if (user == null) {
                 return new Response(false, "Invalid username or password.", null);
             }
-            this.loggedInUserId = user.getUserId();
-            return new Response(true, "Login successful.", JSONB.toJson(user));
+            return completeAuth(user, "Login successful.");
         } catch (SQLException ex) {
             ServerLogger.log("ERROR", "Login DB error: " + ex.getMessage());
             return new Response(false, "Database error while logging in.", null);
         }
+    }
+
+    private Response handleRegister(String dataJson) {
+        User newUser;
+        try {
+            newUser = parseAuthUser(dataJson, 8);
+        } catch (IllegalArgumentException ex) {
+            return new Response(false, ex.getMessage(), null);
+        }
+
+        try {
+            User createdUser = userService.register(newUser);
+            if (createdUser == null) {
+                return new Response(false, "Username already exists.", null);
+            }
+            return completeAuth(createdUser, "Account created successfully.");
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Register DB error: " + ex.getMessage());
+            return new Response(false, "Database error while creating account.", null);
+        }
+    }
+
+    private User parseAuthUser(String dataJson, int minPasswordLength) {
+        User user;
+        try {
+            user = JSONB.fromJson(dataJson, User.class);
+        } catch (JsonbException ex) {
+            throw new IllegalArgumentException("Invalid request payload.");
+        }
+        if (user == null || user.getName() == null || user.getName().isBlank()
+                || user.getPassword() == null || user.getPassword().isEmpty()) {
+            throw new IllegalArgumentException("Username and password are required.");
+        }
+        if (user.getPassword().length() < minPasswordLength) {
+            throw new IllegalArgumentException("Password must be at least " + minPasswordLength + " characters.");
+        }
+        user.setName(user.getName().trim());
+        return user;
+    }
+
+    private Response completeAuth(User user, String message) {
+        if (loggedInUserId != null && loggedInUserId != user.getUserId()) {
+            userService.setOffline(loggedInUserId);
+        }
+        this.loggedInUserId = user.getUserId();
+        if (onClientsChanged != null) {
+            onClientsChanged.run();
+        }
+        return new Response(true, message, JSONB.toJson(user));
     }
 
     private Response handleGetRandomWish(Request request) {
@@ -244,15 +289,15 @@ class ClientHandler extends Thread {
     }
 
     void cleanup() {
+        if (loggedInUserId != null) {
+            userService.setOffline(loggedInUserId);
+            loggedInUserId = null;
+        }
         if (clientsVector.remove(this)) {
             ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());
             if (onClientsChanged != null) {
                 onClientsChanged.run();
             }
-        }
-        if (loggedInUserId != null) {
-            userService.setOffline(loggedInUserId);
-            loggedInUserId = null;
         }
         try {
             if (in != null) {
