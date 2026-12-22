@@ -11,6 +11,7 @@ package com.mycompany.wishiserver.network;
 public class Actions {
     
     public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
+    public static final String GET_CATALOG = "GET_CATALOG";
 
     private Actions() {}
     
