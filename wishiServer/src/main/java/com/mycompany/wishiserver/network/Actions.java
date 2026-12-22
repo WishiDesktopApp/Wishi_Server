@@ -10,6 +10,8 @@ package com.mycompany.wishiserver.network;
  */
 public class Actions {
     
+    public static final String LOGIN = "LOGIN";
+    public static final String REGISTER = "REGISTER";
     public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
 
     private Actions() {}
