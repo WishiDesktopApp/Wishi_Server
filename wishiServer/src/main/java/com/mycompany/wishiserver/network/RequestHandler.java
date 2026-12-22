@@ -1,6 +1,7 @@
 package com.mycompany.wishiserver.network;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.handler.CatalogActionHandler;
 import com.mycompany.wishiserver.handler.FriendActionHandler;
 import com.mycompany.wishiserver.handler.LoginActionHandler;
 import com.mycompany.wishiserver.handler.WishActionHandler;
@@ -16,6 +17,7 @@ public class RequestHandler {
     private final LoginActionHandler loginHandler;
     private final WishActionHandler wishHandler;
     private final FriendActionHandler friendHandler;
+    private final CatalogActionHandler catalogHandler = new CatalogActionHandler();
 
     public RequestHandler() {
         this(new LoginActionHandler(), new WishActionHandler(), new FriendActionHandler());
@@ -65,6 +67,8 @@ public class RequestHandler {
                     ServerLogger.log("ERROR", "Failed to load wish: " + ex.getMessage());
                     return new Response(false, "Could not load wish.", null);
                 }
+            case Actions.GET_CATALOG:
+                return handleGetCatalog(request);
             case Actions.SEND_FRIEND_REQUEST:
             case Actions.GET_RECEIVED_REQUESTS:
             case Actions.GET_SENT_REQUESTS:
@@ -77,4 +81,23 @@ public class RequestHandler {
                 return new Response(false, "Unknown action: " + action, null);
         }
     }
+
+    private Response handleGetCatalog(Request request) {
+        try {
+            return catalogHandler.getCatalog(request);
+        } catch (SQLException | RuntimeException ex) {
+            ServerLogger.log("ERROR", "Failed to load products: " + ex.getMessage());
+            return new Response(false, "Could not load products.", null);
+        }
+    }
+
+    private Response handleGetRandomWish(Request request) {
+        try {
+            return wishHandler.getRandomWish(request);
+        } catch (SQLException | RuntimeException ex) {
+            ServerLogger.log("ERROR", "Failed to load wish: " + ex.getMessage());
+            return new Response(false, "Could not load wish.", null);
+        }
+    }
+
 }

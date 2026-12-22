@@ -1,10 +1,13 @@
 package com.mycompany.wishiserver.network;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.handler.CatalogActionHandler;
 import com.mycompany.wishiserver.handler.LoginActionHandler;
 import com.mycompany.wishiserver.handler.WishActionHandler;
+import com.mycompany.wishiserver.service.UserService;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import jakarta.json.bind.JsonbException;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -12,6 +15,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.util.Vector;
 
 class ClientHandler extends Thread {
@@ -25,6 +29,9 @@ class ClientHandler extends Thread {
     private final RequestHandler requestHandler;
     private PrintWriter out;
     private BufferedReader in;
+    private final UserService userService = new UserService();
+    
+   
 
     public ClientHandler(Socket clientSocket, Runnable onClientsChanged) {
         this.clientSocket = clientSocket;
@@ -67,6 +74,9 @@ class ClientHandler extends Thread {
             cleanup();
         }
     }
+    
+    
+   
 
     void cleanup() {
         loginHandler.logout();
