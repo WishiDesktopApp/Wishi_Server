@@ -54,8 +54,10 @@ public class RequestHandler {
         ServerLogger.log("CLIENT", "Request from " + clientAddress + ": " + action);
 
         switch (action) {
-            case "LOGIN":
+            case Actions.LOGIN:
                 return loginHandler.login(request);
+            case Actions.REGISTER:
+                return loginHandler.register(request);
             case Actions.GET_RANDOM_WISH:
                 try {
                     return wishHandler.getRandomWish(request);

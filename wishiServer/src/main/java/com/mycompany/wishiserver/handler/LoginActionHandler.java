@@ -12,37 +12,87 @@ import java.sql.SQLException;
 public class LoginActionHandler {
 
     private final UserService userService = new UserService();
+    private final Runnable onAuthChanged;
     private Integer loggedInUserId;
+
+    public LoginActionHandler() {
+        this(null);
+    }
+
+    public LoginActionHandler(Runnable onAuthChanged) {
+        this.onAuthChanged = onAuthChanged;
+    }
 
     public Response login(Request request) {
         User credentials;
         try {
-            credentials = JsonUtil.fromJson(request.getData(), User.class);
-        } catch (JsonbException ex) {
-            return new Response(false, "Invalid login payload.", null);
-        }
-
-        if (credentials == null
-                || credentials.getName() == null
-                || credentials.getName().isBlank()
-                || credentials.getPassword() == null
-                || credentials.getPassword().isEmpty()) {
-            return new Response(false, "Username and password are required.", null);
+            credentials = parseAuthUser(request.getData(), 1);
+        } catch (IllegalArgumentException ex) {
+            return new Response(false, ex.getMessage(), null);
         }
 
         try {
-            User user = userService.login(
-                    credentials.getName().trim(),
-                    credentials.getPassword());
+            User user = userService.login(credentials.getName(), credentials.getPassword());
             if (user == null) {
                 return new Response(false, "Invalid username or password.", null);
             }
-            loggedInUserId = user.getUserId();
-            return new Response(true, "Login successful.", JsonUtil.toJson(user));
+            return completeAuth(user, "Login successful.");
         } catch (SQLException ex) {
             ServerLogger.log("ERROR", "Login DB error: " + ex.getMessage());
             return new Response(false, "Database error while logging in.", null);
         }
+    }
+
+    public Response register(Request request) {
+        User newUser;
+        try {
+            newUser = parseAuthUser(request.getData(), 8);
+        } catch (IllegalArgumentException ex) {
+            return new Response(false, ex.getMessage(), null);
+        }
+
+        try {
+            User createdUser = userService.register(newUser);
+            if (createdUser == null) {
+                return new Response(false, "Username already exists.", null);
+            }
+            return completeAuth(createdUser, "Account created successfully.");
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Register DB error: " + ex.getMessage());
+            return new Response(false, "Database error while creating account.", null);
+        }
+    }
+
+    private User parseAuthUser(String dataJson, int minPasswordLength) {
+        User user;
+        try {
+            user = JsonUtil.fromJson(dataJson, User.class);
+        } catch (JsonbException ex) {
+            throw new IllegalArgumentException("Invalid request payload.");
+        }
+        if (user == null
+                || user.getName() == null
+                || user.getName().isBlank()
+                || user.getPassword() == null
+                || user.getPassword().isEmpty()) {
+            throw new IllegalArgumentException("Username and password are required.");
+        }
+        if (user.getPassword().length() < minPasswordLength) {
+            throw new IllegalArgumentException("Password must be at least " + minPasswordLength + " characters.");
+        }
+        user.setName(user.getName().trim());
+        return user;
+    }
+
+    private Response completeAuth(User user, String message) {
+        if (loggedInUserId != null && loggedInUserId != user.getUserId()) {
+            userService.setOffline(loggedInUserId);
+        }
+        loggedInUserId = user.getUserId();
+        if (onAuthChanged != null) {
+            onAuthChanged.run();
+        }
+        return new Response(true, message, JsonUtil.toJson(user));
     }
 
     public void logout() {

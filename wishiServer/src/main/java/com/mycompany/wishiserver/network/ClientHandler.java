@@ -21,15 +21,16 @@ class ClientHandler extends Thread {
 
     private final Socket clientSocket;
     private final Runnable onClientsChanged;
-    private final LoginActionHandler loginHandler = new LoginActionHandler();
-    private final RequestHandler requestHandler =
-            new RequestHandler(loginHandler, new WishActionHandler());
+    private final LoginActionHandler loginHandler;
+    private final RequestHandler requestHandler;
     private PrintWriter out;
     private BufferedReader in;
 
     public ClientHandler(Socket clientSocket, Runnable onClientsChanged) {
         this.clientSocket = clientSocket;
         this.onClientsChanged = onClientsChanged;
+        this.loginHandler = new LoginActionHandler(onClientsChanged);
+        this.requestHandler = new RequestHandler(loginHandler, new WishActionHandler());
         try {
             out = new PrintWriter(
                     new OutputStreamWriter(clientSocket.getOutputStream(), StandardCharsets.UTF_8),
@@ -68,13 +69,13 @@ class ClientHandler extends Thread {
     }
 
     void cleanup() {
+        loginHandler.logout();
         if (clientsVector.remove(this)) {
             ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());
             if (onClientsChanged != null) {
                 onClientsChanged.run();
             }
         }
-        loginHandler.logout();
         try {
             if (in != null) {
                 in.close();
