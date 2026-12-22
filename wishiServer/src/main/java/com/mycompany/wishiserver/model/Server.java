@@ -1,6 +1,7 @@
 package com.mycompany.wishiserver.model;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.handler.CatalogActionHandler;
 import com.mycompany.wishiserver.handler.WishActionHandler;
 import com.mycompany.wishiserver.network.Actions;
 import com.mycompany.wishiserver.network.Request;
@@ -142,6 +143,8 @@ class ClientHandler extends Thread {
     private PrintWriter out;
     private BufferedReader in;
     private Integer loggedInUserId;
+    
+    private final CatalogActionHandler catalogHandler = new CatalogActionHandler();
 
     public ClientHandler(Socket clientSocket, Runnable onClientsChanged) {
         this.clientSocket = clientSocket;
@@ -205,6 +208,9 @@ class ClientHandler extends Thread {
                 return handleRegister(request.getData());
             case Actions.GET_RANDOM_WISH:
                 return handleGetRandomWish(request);
+                
+            case Actions.GET_CATALOG:
+                return handleGetCatalog(request);
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }
@@ -317,4 +323,13 @@ class ClientHandler extends Thread {
             System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
         }
     }
+    
+    private Response handleGetCatalog(Request request) {
+        try {
+            return catalogHandler.getCatalog(request);
+        }catch (SQLException | RuntimeException ex) {
+        ServerLogger.log("ERROR", "Failed to load products: " + ex.getMessage());
+        return new Response(false, "Could not load products.", null);
+    }
+  } 
 }

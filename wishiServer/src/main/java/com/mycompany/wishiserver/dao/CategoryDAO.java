@@ -7,6 +7,7 @@ package com.mycompany.wishiserver.dao;
 import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.database.DBConnection;
 import com.mycompany.wishiserver.model.Category;
+import com.mycompany.wishiserver.model.Item;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -19,17 +20,19 @@ import java.util.List;
  * @author mohme
  */
 public class CategoryDAO {
-    
+
     private static final String SELECT_ALL
             = "SELECT category_id, name FROM CATEGORY ORDER BY category_id";
     private static final String INSERT_QUERY = "INSERT INTO CATEGORY (name) VALUES (?)";
 
+    private static final String SELECT_ITEMS
+            = "SELECT item_id, name, price, description, image_url, category_id "
+            + "FROM ITEM ORDER BY name";
+
     public List<Category> getAllCategories() throws SQLException {
         List<Category> categories = new ArrayList<>();
 
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(SELECT_ALL);
-                ResultSet rs = ps.executeQuery()) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_ALL); ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 categories.add(new Category(
@@ -41,8 +44,7 @@ public class CategoryDAO {
     }
 
     public boolean addCategory(Category category) throws SQLException {
-        try (Connection con = DBConnection.getConnection();
-             PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(INSERT_QUERY)) {
 
             ps.setString(1, category.getName());
 
@@ -53,5 +55,21 @@ public class CategoryDAO {
             return rowsAffected > 0;
         }
     }
-    
+
+    public List<Item> getAllItems() throws SQLException {
+        List<Item> items = new ArrayList<>();
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_ITEMS); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                items.add(new Item(
+                        rs.getInt("item_id"),
+                        rs.getString("name"),
+                        rs.getBigDecimal("price"),
+                        rs.getString("description"),
+                        rs.getString("image_url"),
+                        rs.getInt("category_id")));
+            }
+        }
+        return items;
+    }
+
 }
