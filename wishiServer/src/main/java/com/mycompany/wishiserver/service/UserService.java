@@ -67,6 +67,10 @@ public class UserService {
         return userDAO.login(name, password);
     }
 
+    public User register(User newUser) throws SQLException {
+        return userDAO.register(newUser);
+    }
+
     public void setOffline(int userId) {
         try {
             userDAO.updateUserStatus(userId, User.STATUS_OFFLINE);

@@ -10,6 +10,8 @@ package com.mycompany.wishiserver.network;
  */
 public class Actions {
     
+    public static final String LOGIN = "LOGIN";
+    public static final String REGISTER = "REGISTER";
     public static final String GET_RANDOM_WISH = "GET_RANDOM_WISH";
     public static final String SEND_FRIEND_REQUEST = "SEND_FRIEND_REQUEST";
     public static final String GET_RECEIVED_REQUESTS = "GET_RECEIVED_REQUESTS";
@@ -18,6 +20,8 @@ public class Actions {
     public static final String GET_FRIENDS = "GET_FRIENDS";
     public static final String CHECK_EXISTING_REQUEST = "CHECK_EXISTING_REQUEST";
     public static final String REMOVE_FRIEND = "REMOVE_FRIEND";
+    public static final String GET_CATALOG = "GET_CATALOG";
+
 
     private Actions() {}
     

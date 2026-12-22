@@ -7,11 +7,13 @@ import java.util.List;
 
 import com.mycompany.wishiserver.dao.CategoryDAO;
 import com.mycompany.wishiserver.model.Category;
+import com.mycompany.wishiserver.model.CategoryData;
 
 public class CategoryService {
-    private CategoryDAO categoryDAO=new CategoryDAO();
 
-    public  List<Category>getAllCategories() {
+    private CategoryDAO categoryDAO = new CategoryDAO();
+
+    public List<Category> getAllCategories() {
         try {
             return categoryDAO.getAllCategories();
         } catch (SQLException e) {
@@ -27,5 +29,9 @@ public class CategoryService {
             ServerLogger.log("ERROR", "Failed to add category '" + category.getName() + "': " + e.getMessage());
             throw new RuntimeException("Failed to add category", e);
         }
+    }
+
+    public CategoryData getCatalog() throws SQLException {
+        return new CategoryData(categoryDAO.getAllItems(), getAllCategories());
     }
 }
