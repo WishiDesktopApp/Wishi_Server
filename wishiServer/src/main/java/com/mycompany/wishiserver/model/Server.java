@@ -1,6 +1,8 @@
 package com.mycompany.wishiserver.model;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.handler.WishActionHandler;
+import com.mycompany.wishiserver.network.Actions;
 import com.mycompany.wishiserver.network.Request;
 import com.mycompany.wishiserver.network.Response;
 import com.mycompany.wishiserver.service.UserService;
@@ -136,6 +138,7 @@ class ClientHandler extends Thread {
     private final Socket clientSocket;
     private final Runnable onClientsChanged;
     private final UserService userService = new UserService();
+    private final WishActionHandler wishHandler = new WishActionHandler();
     private PrintWriter out;
     private BufferedReader in;
     private Integer loggedInUserId;
@@ -198,6 +201,8 @@ class ClientHandler extends Thread {
         switch (action) {
             case "LOGIN":
                 return handleLogin(request.getData());
+            case Actions.GET_RANDOM_WISH:
+                return handleGetRandomWish(request);
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }
@@ -226,6 +231,15 @@ class ClientHandler extends Thread {
         } catch (SQLException ex) {
             ServerLogger.log("ERROR", "Login DB error: " + ex.getMessage());
             return new Response(false, "Database error while logging in.", null);
+        }
+    }
+
+    private Response handleGetRandomWish(Request request) {
+        try {
+            return wishHandler.getRandomWish(request);
+        } catch (SQLException | RuntimeException ex) {
+            ServerLogger.log("ERROR", "Failed to load wish: " + ex.getMessage());
+            return new Response(false, "Could not load wish.", null);
         }
     }
 
