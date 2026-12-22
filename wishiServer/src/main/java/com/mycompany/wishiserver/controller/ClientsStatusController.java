@@ -74,13 +74,18 @@ public class ClientsStatusController {
     @FXML
     private void initialize() {
         Platform.runLater(() -> navClientsButton.requestFocus());
-        Server.setOnStateChanged(this::updateServerUI);
+        Server.setOnStateChanged(this::refreshAll);
         updateServerUI();
         resizeTableColumns();
         setupColumnValues();
         loadUsers();
         ServerLogger.attachLogView(eventLogTextArea);
         actionColumn.setCellFactory(column -> new DeleteUserCell(this::deleteUser));
+    }
+
+    private void refreshAll() {
+        updateServerUI();
+        loadUsers();
     }
 
     private void updateServerUI() {

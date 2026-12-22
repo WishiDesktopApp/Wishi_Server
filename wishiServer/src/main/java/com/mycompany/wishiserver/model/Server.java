@@ -227,6 +227,9 @@ class ClientHandler extends Thread {
                 return new Response(false, "Invalid username or password.", null);
             }
             this.loggedInUserId = user.getUserId();
+            if (onClientsChanged != null) {
+                onClientsChanged.run();
+            }
             return new Response(true, "Login successful.", JSONB.toJson(user));
         } catch (SQLException ex) {
             ServerLogger.log("ERROR", "Login DB error: " + ex.getMessage());
@@ -244,15 +247,15 @@ class ClientHandler extends Thread {
     }
 
     void cleanup() {
+        if (loggedInUserId != null) {
+            userService.setOffline(loggedInUserId);
+            loggedInUserId = null;
+        }
         if (clientsVector.remove(this)) {
             ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());
             if (onClientsChanged != null) {
                 onClientsChanged.run();
             }
-        }
-        if (loggedInUserId != null) {
-            userService.setOffline(loggedInUserId);
-            loggedInUserId = null;
         }
         try {
             if (in != null) {
