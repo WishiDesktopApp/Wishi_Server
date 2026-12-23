@@ -8,14 +8,25 @@ import com.mycompany.wishiserver.network.JsonUtil;
 import com.mycompany.wishiserver.network.Request;
 import com.mycompany.wishiserver.network.Response;
 import com.mycompany.wishiserver.service.FriendService;
-import jakarta.json.bind.JsonbException;
+import com.mycompany.wishiserver.service.UserService;
+import jakarta.json.Json;
+import jakarta.json.JsonArrayBuilder;
+import jakarta.json.JsonException;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonObjectBuilder;
+import jakarta.json.JsonReader;
+import jakarta.json.JsonString;
+import jakarta.json.JsonValue;
+import java.io.StringReader;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class FriendActionHandler {
 
     private final FriendService friendService = new FriendService();
+    private final UserService userService = new UserService();
 
     public Response handle(Request request) {
         if (request == null || request.getData() == null) {
@@ -24,8 +35,9 @@ public class FriendActionHandler {
 
         FriendRequestData data;
         try {
-            data = JsonUtil.fromJson(request.getData(), FriendRequestData.class);
-        } catch (JsonbException ex) {
+            data = parseRequestData(request.getData());
+        } catch (JsonException | ArithmeticException ex) {
+            ServerLogger.log("ERROR", "Invalid friendship request data: " + ex.getMessage());
             return new Response(false, "Invalid friendship request data.", null);
         }
 
@@ -44,34 +56,38 @@ public class FriendActionHandler {
                             "Friend request sent.", "Could not send friend request.");
 
                 case Actions.GET_RECEIVED_REQUESTS:
-                    if (data.userId == null) {
+                    Integer receiverId = data.userId != null ? data.userId : data.receiverId;
+                    if (receiverId == null) {
                         return invalidFields();
                     }
                     return success("Received requests loaded.",
-                            friendService.getReceivedRequests(data.userId));
+                            friendService.getReceivedRequests(receiverId));
 
                 case Actions.GET_SENT_REQUESTS:
-                    if (data.userId == null) {
+                    Integer requesterId = data.userId != null ? data.userId : data.requesterId;
+                    if (requesterId == null) {
                         return invalidFields();
                     }
                     return success("Sent requests loaded.",
-                            friendService.getSentRequests(data.userId));
+                            friendService.getSentRequests(requesterId));
 
                 case Actions.UPDATE_REQUEST_STATUS:
-                    if (!hasIds(data.requesterId, data.receiverId)
-                            || !isRequestStatus(data.status)) {
+                case Actions.ACCEPT_FRIEND_REQUEST:
+                case Actions.DECLINE_FRIEND_REQUEST:
+                    String status = requestStatus(request.getAction(), data.status);
+                    if (!hasIds(data.requesterId, data.receiverId) || !isRequestStatus(status)) {
                         return invalidFields();
                     }
                     return result(friendService.updateRequestStatus(
-                            data.requesterId, data.receiverId, data.status),
+                            data.requesterId, data.receiverId, status),
                             "Friend request status updated.", "Friend request was not updated.");
 
                 case Actions.GET_FRIENDS:
                     if (data.userId == null) {
                         return invalidFields();
                     }
-                    return success("Friends loaded.", toFriendProfiles(
-                            friendService.getFriends(data.userId)));
+                    return successJson("Friends loaded.",
+                            friendProfilesJson(friendService.getFriends(data.userId)));
 
                 case Actions.CHECK_EXISTING_REQUEST:
                     if (!hasIds(data.requesterId, data.receiverId)) {
@@ -88,6 +104,13 @@ public class FriendActionHandler {
                     return result(friendService.removeFriend(data.userId, data.friendId),
                             "Friend removed.", "Accepted friendship was not found.");
 
+                case Actions.SEARCH_USERS:
+                    if (data.userId == null) {
+                        return invalidFields();
+                    }
+                    return successJson("Users loaded.",
+                            friendProfilesJson(searchUsers(data.userId, data.name)));
+
                 default:
                     return new Response(false, "Unknown friendship action.", null);
             }
@@ -101,6 +124,55 @@ public class FriendActionHandler {
         return firstId != null && secondId != null;
     }
 
+    private FriendRequestData parseRequestData(String json) {
+        try (JsonReader reader = Json.createReader(new StringReader(json))) {
+            JsonObject object = reader.readObject();
+            FriendRequestData data = new FriendRequestData();
+            data.requesterId = getInteger(object, "requesterId");
+            data.receiverId = getInteger(object, "receiverId");
+            data.userId = getInteger(object, "userId");
+            data.friendId = getInteger(object, "friendId");
+            data.status = getString(object, "status");
+            data.name = getString(object, "name");
+            return data;
+        }
+    }
+
+    private List<User> searchUsers(int currentUserId, String name) throws SQLException {
+        String query = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        List<User> matches = new ArrayList<>();
+        for (User user : userService.loadUsers()) {
+            if (user.getUserId() != currentUserId
+                    && (query.isEmpty() || user.getName() != null
+                            && user.getName().toLowerCase(Locale.ROOT).contains(query))) {
+                matches.add(user);
+            }
+        }
+        return matches;
+    }
+
+    private Integer getInteger(JsonObject object, String key) {
+        JsonValue value = object.get(key);
+        if (value == null || value.getValueType() == JsonValue.ValueType.NULL) {
+            return null;
+        }
+        if (value.getValueType() != JsonValue.ValueType.NUMBER) {
+            throw new JsonException("Expected numeric field: " + key);
+        }
+        return object.getJsonNumber(key).intValueExact();
+    }
+
+    private String getString(JsonObject object, String key) {
+        JsonValue value = object.get(key);
+        if (value == null || value.getValueType() == JsonValue.ValueType.NULL) {
+            return null;
+        }
+        if (value.getValueType() != JsonValue.ValueType.STRING) {
+            throw new JsonException("Expected string field: " + key);
+        }
+        return ((JsonString) value).getString();
+    }
+
     private boolean isRequestStatus(String status) {
         if (status == null) {
             return false;
@@ -108,6 +180,19 @@ public class FriendActionHandler {
         String normalizedStatus = status.trim().toUpperCase();
         return FriendshipDAO.STATUS_ACCEPTED.equals(normalizedStatus)
                 || FriendshipDAO.STATUS_DECLINED.equals(normalizedStatus);
+    }
+
+    private String requestStatus(String action, String requestedStatus) {
+        if (requestedStatus != null && !requestedStatus.isBlank()) {
+            return requestedStatus;
+        }
+        if (Actions.ACCEPT_FRIEND_REQUEST.equalsIgnoreCase(action)) {
+            return FriendshipDAO.STATUS_ACCEPTED;
+        }
+        if (Actions.DECLINE_FRIEND_REQUEST.equalsIgnoreCase(action)) {
+            return FriendshipDAO.STATUS_DECLINED;
+        }
+        return null;
     }
 
     private Response invalidFields() {
@@ -122,12 +207,24 @@ public class FriendActionHandler {
         return new Response(true, message, JsonUtil.toJson(data));
     }
 
-    private List<FriendProfile> toFriendProfiles(List<User> friends) {
-        List<FriendProfile> profiles = new ArrayList<>(friends.size());
+    private Response successJson(String message, String dataJson) {
+        return new Response(true, message, dataJson);
+    }
+
+    private String friendProfilesJson(List<User> friends) {
+        JsonArrayBuilder profiles = Json.createArrayBuilder();
         for (User friend : friends) {
-            profiles.add(new FriendProfile(friend.getUserId(), friend.getName(), friend.getStatus()));
+            JsonObjectBuilder profile = Json.createObjectBuilder()
+                    .add("userId", friend.getUserId())
+                    .add("status", friend.getStatus());
+            if (friend.getName() == null) {
+                profile.addNull("name");
+            } else {
+                profile.add("name", friend.getName());
+            }
+            profiles.add(profile);
         }
-        return profiles;
+        return profiles.build().toString();
     }
 
     public static class FriendRequestData {
@@ -136,6 +233,7 @@ public class FriendActionHandler {
         private Integer userId;
         private Integer friendId;
         private String status;
+        private String name;
 
         public Integer getRequesterId() {
             return requesterId;
@@ -176,29 +274,6 @@ public class FriendActionHandler {
         public void setStatus(String status) {
             this.status = status;
         }
-    }
-
-    public static class FriendProfile {
-        private int userId;
-        private String name;
-        private int status;
-
-        public FriendProfile() {
-        }
-
-        public FriendProfile(int userId, String name, int status) {
-            this.userId = userId;
-            this.name = name;
-            this.status = status;
-        }
-
-        public int getUserId() {
-            return userId;
-        }
-
-        public void setUserId(int userId) {
-            this.userId = userId;
-        }
 
         public String getName() {
             return name;
@@ -206,14 +281,6 @@ public class FriendActionHandler {
 
         public void setName(String name) {
             this.name = name;
-        }
-
-        public int getStatus() {
-            return status;
-        }
-
-        public void setStatus(int status) {
-            this.status = status;
         }
     }
 }

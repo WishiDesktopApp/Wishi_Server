@@ -11,6 +11,7 @@ module com.mycompany.wishiserver {
     requires org.eclipse.parsson;
 
     opens com.mycompany.wishiserver.controller to javafx.fxml;
+    opens com.mycompany.wishiserver.handler to org.eclipse.yasson;
     opens com.mycompany.wishiserver.model to org.eclipse.yasson;
     opens com.mycompany.wishiserver.network to org.eclipse.yasson;
 

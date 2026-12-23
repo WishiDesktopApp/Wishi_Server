@@ -13,6 +13,8 @@ import java.time.LocalDateTime;
 public class Friendship {
     private int requesterId;
     private int receiverId;
+    private String requesterName;
+    private String receiverName;
     private String status;
     private LocalDateTime requestedAt;
 
@@ -40,6 +42,22 @@ public class Friendship {
 
     public void setReceiverId(int receiverId) {
         this.receiverId = receiverId;
+    }
+
+    public String getRequesterName() {
+        return requesterName;
+    }
+
+    public void setRequesterName(String requesterName) {
+        this.requesterName = requesterName;
+    }
+
+    public String getReceiverName() {
+        return receiverName;
+    }
+
+    public void setReceiverName(String receiverName) {
+        this.receiverName = receiverName;
     }
 
     public String getStatus() {
