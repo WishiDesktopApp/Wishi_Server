@@ -4,12 +4,16 @@
  */
 package com.mycompany.wishiserver.handler;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.model.Item;
 import com.mycompany.wishiserver.model.WishCardData;
 import com.mycompany.wishiserver.network.JsonUtil;
 import com.mycompany.wishiserver.network.Request;
 import com.mycompany.wishiserver.network.Response;
 import com.mycompany.wishiserver.service.WishService;
+import jakarta.json.bind.JsonbException;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -17,16 +21,44 @@ import java.util.Optional;
  * @author mohme
  */
 public class WishActionHandler {
-    
+
     private final WishService wishService = new WishService();
 
-    public Response getRandomWish(Request request) throws SQLException {
-        Optional<WishCardData> wish = wishService.getRandomWish();
-        if (wish.isEmpty()) {
-            // not an error: there is simply nothing to show
-            return new Response(true, "No wishes found.", null);
+    public Response getMyWishes(int userId) {
+        try {
+            return new Response(true, "OK", JsonUtil.toJson(wishService.getWishesForUser(userId)));
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to load wishes of user #" + userId + ": " + ex.getMessage());
+            return new Response(false, "Could not load your wish list.", null);
         }
-        return new Response(true, "OK", JsonUtil.toJson(wish.get()));
     }
-    
+
+    public Response addWish(int userId, Request request) {
+        Integer itemId = parseItemId(request.getData());
+        if (itemId == null) {
+            return new Response(false, "Invalid product.", null);
+        }
+        try {
+            if (!wishService.addWish(userId, itemId)) {
+                return new Response(false, "This product is already in your wish list.", null);
+            }
+            return new Response(true, "Product added successfully.", null);
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to add item #" + itemId + " for user #" + userId
+                    + ": " + ex.getMessage());
+            return new Response(false, "Could not add the product.", null);
+        }
+    }
+
+    private Integer parseItemId(String data) {
+        if (data == null) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(data.trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
 }

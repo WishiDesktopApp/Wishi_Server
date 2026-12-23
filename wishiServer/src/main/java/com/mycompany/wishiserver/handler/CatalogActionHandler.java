@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.handler;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.network.JsonUtil;
 import com.mycompany.wishiserver.network.Request;
 import com.mycompany.wishiserver.network.Response;
@@ -18,8 +19,15 @@ public class CatalogActionHandler {
     
     private final CategoryService catalogService = new CategoryService();
 
-    public Response getCatalog(Request request) throws SQLException {
-        return new Response(true, "OK", JsonUtil.toJson(catalogService.getCatalog()));
+    public Response getCatalog(int userId)  {
+        try {
+            return new Response(true, "OK", JsonUtil.toJson(catalogService.getCatalogForUser(userId)));
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to load products: " + ex.getMessage());
+            return new Response(false, "Could not load products.", null);
+        }
     }
+    
+   
     
 }

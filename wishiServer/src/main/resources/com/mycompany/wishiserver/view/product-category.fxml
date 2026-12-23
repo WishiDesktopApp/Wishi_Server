@@ -168,7 +168,7 @@
 
                         <!-- Scrollable product list (ListView scrolls by itself).
                              Each row layout is in category-item-row.fxml -->
-                        <ListView fx:id="catalogListView" prefHeight="320.0" VBox.vgrow="ALWAYS" />
+                        <ListView fx:id="catalogListView" maxHeight="530.0" />
                     </VBox>
                 </HBox>
 

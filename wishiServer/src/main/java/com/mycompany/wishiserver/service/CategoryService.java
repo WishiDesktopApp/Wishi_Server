@@ -34,4 +34,8 @@ public class CategoryService {
     public CategoryData getCatalog() throws SQLException {
         return new CategoryData(categoryDAO.getAllItems(), getAllCategories());
     }
+    
+    public CategoryData getCatalogForUser(int userId) throws SQLException {
+        return new CategoryData(categoryDAO.getAvailableItemsForUser(userId), getAllCategories());
+    }
 }
