@@ -95,6 +95,10 @@ public class LoginActionHandler {
         return new Response(true, message, JsonUtil.toJson(user));
     }
 
+    public Integer getLoggedInUserId() {
+        return loggedInUserId;
+    }
+
     public void logout() {
         if (loggedInUserId != null) {
             userService.setOffline(loggedInUserId);

@@ -2,6 +2,7 @@ package com.mycompany.wishiserver.network;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.handler.CatalogActionHandler;
+import com.mycompany.wishiserver.handler.ChatActionHandler;
 import com.mycompany.wishiserver.handler.FriendActionHandler;
 import com.mycompany.wishiserver.handler.LoginActionHandler;
 import com.mycompany.wishiserver.handler.WishActionHandler;
@@ -18,6 +19,7 @@ public class RequestHandler {
     private final WishActionHandler wishHandler;
     private final FriendActionHandler friendHandler;
     private final CatalogActionHandler catalogHandler = new CatalogActionHandler();
+    private final ChatActionHandler chatHandler;
 
     public RequestHandler() {
         this(new LoginActionHandler(), new WishActionHandler(), new FriendActionHandler());
@@ -34,6 +36,7 @@ public class RequestHandler {
         this.loginHandler = loginHandler;
         this.wishHandler = wishHandler;
         this.friendHandler = friendHandler;
+        this.chatHandler = new ChatActionHandler(loginHandler);
     }
 
     public Response processLine(String requestLine, String clientAddress) {
@@ -55,6 +58,14 @@ public class RequestHandler {
         String action = request.getAction().trim().toUpperCase();
         ServerLogger.log("CLIENT", "Request from " + clientAddress + ": " + action);
 
+        Response response = routeAction(request, action);
+        if (response != null && response.getAction() == null) {
+            response.setAction(action);
+        }
+        return response;
+    }
+
+    private Response routeAction(Request request, String action) {
         switch (action) {
             case Actions.LOGIN:
                 return loginHandler.login(request);
@@ -77,6 +88,15 @@ public class RequestHandler {
             case Actions.CHECK_EXISTING_REQUEST:
             case Actions.REMOVE_FRIEND:
                 return friendHandler.handle(request);
+            case Actions.GET_MY_CHAT_ROOMS:
+            case Actions.OPEN_DIRECT_CHAT:
+            case Actions.OPEN_WISH_CHAT:
+            case Actions.GET_CHAT_MESSAGES:
+            case Actions.SEND_CHAT_MESSAGE:
+            case Actions.MARK_CHAT_READ:
+            case Actions.GET_UNREAD_CHAT_COUNT:
+            case Actions.GET_CHAT_TARGETS:
+                return chatHandler.handle(request);
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }
