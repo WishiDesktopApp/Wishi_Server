@@ -21,16 +21,22 @@ public class FriendshipDAO {
             "INSERT INTO FRIENDSHIP (requester_id, receiver_id, status) VALUES (?, ?, ?)";
 
     private static final String SELECT_RECEIVED_REQUESTS =
-            "SELECT requester_id, receiver_id, status, requested_at "
-            + "FROM FRIENDSHIP "
-            + "WHERE receiver_id = ? AND status = 'PENDING' "
-            + "ORDER BY requested_at DESC";
+            "SELECT f.requester_id, f.receiver_id, requester_user.name AS requester_name, "
+            + "receiver_user.name AS receiver_name, f.status, f.requested_at "
+            + "FROM FRIENDSHIP f "
+            + "JOIN USERS requester_user ON requester_user.user_id = f.requester_id "
+            + "JOIN USERS receiver_user ON receiver_user.user_id = f.receiver_id "
+            + "WHERE f.receiver_id = ? AND f.status = 'PENDING' "
+            + "ORDER BY f.requested_at DESC";
 
     private static final String SELECT_SENT_REQUESTS =
-            "SELECT requester_id, receiver_id, status, requested_at "
-            + "FROM FRIENDSHIP "
-            + "WHERE requester_id = ? AND status = 'PENDING' "
-            + "ORDER BY requested_at DESC";
+            "SELECT f.requester_id, f.receiver_id, requester_user.name AS requester_name, "
+            + "receiver_user.name AS receiver_name, f.status, f.requested_at "
+            + "FROM FRIENDSHIP f "
+            + "JOIN USERS requester_user ON requester_user.user_id = f.requester_id "
+            + "JOIN USERS receiver_user ON receiver_user.user_id = f.receiver_id "
+            + "WHERE f.requester_id = ? AND f.status = 'PENDING' "
+            + "ORDER BY f.requested_at DESC";
 
     private static final String UPDATE_REQUEST_STATUS =
             "UPDATE FRIENDSHIP SET status = ? "
@@ -167,6 +173,8 @@ public class FriendshipDAO {
         Friendship friendship = new Friendship();
         friendship.setRequesterId(rs.getInt("requester_id"));
         friendship.setReceiverId(rs.getInt("receiver_id"));
+        friendship.setRequesterName(rs.getString("requester_name"));
+        friendship.setReceiverName(rs.getString("receiver_name"));
         friendship.setStatus(rs.getString("status"));
 
         Timestamp requestedAt = rs.getTimestamp("requested_at");

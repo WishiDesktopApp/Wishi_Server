@@ -73,9 +73,12 @@ public class RequestHandler {
             case Actions.GET_RECEIVED_REQUESTS:
             case Actions.GET_SENT_REQUESTS:
             case Actions.UPDATE_REQUEST_STATUS:
+            case Actions.ACCEPT_FRIEND_REQUEST:
+            case Actions.DECLINE_FRIEND_REQUEST:
             case Actions.GET_FRIENDS:
             case Actions.CHECK_EXISTING_REQUEST:
             case Actions.REMOVE_FRIEND:
+            case Actions.SEARCH_USERS:
                 return friendHandler.handle(request);
             default:
                 return new Response(false, "Unknown action: " + action, null);
