@@ -1,4 +1,5 @@
 package com.mycompany.wishiserver.controller;
+
 import com.mycompany.wishiserver.Utils.DialogUtils;
 import com.mycompany.wishiserver.App;
 import com.mycompany.wishiserver.model.Category;
@@ -14,6 +15,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -33,7 +35,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.FileChooser;
-
 
 public class ProductCategoryController {
 
@@ -75,21 +76,19 @@ public class ProductCategoryController {
     private Button addCategoryButton;
     @FXML
     private Label CategoryInventoryTitleLabel;
-    
+
     private TextField filterCatalogField;
     @FXML
     private ComboBox<Category> filterCategoryComboBox;
 
-    
     @FXML
-    private ListView<Item> catalogListView; 
-    
-    private  ProductService itemService = new ProductService();
-    
+    private ListView<Item> catalogListView;
+
+    private ProductService itemService = new ProductService();
+
     private static final int ALL_CATEGORIES_ID = 0;
     private final ObservableList<Item> allItems = FXCollections.observableArrayList();
     private final FilteredList<Item> filteredItems = new FilteredList<>(allItems);
-
 
     @FXML
     private ImageView productImageView;
@@ -104,9 +103,12 @@ public class ProductCategoryController {
     private Button chooseImageButton;
     @FXML
     private TextField searchIteamFiled;
-    
+
     @FXML
     private void initialize() {
+        navClientsButton.getStyleClass().remove("nav-button-active");
+        navProductCategoryButton.getStyleClass().remove("nav-button-active");
+        navProductCategoryButton.getStyleClass().add("nav-button-active");
         Platform.runLater(() -> navProductCategoryButton.requestFocus());
         Server.setOnStateChanged(this::updateServerUI);
         updateServerUI();
@@ -156,13 +158,11 @@ public class ProductCategoryController {
         List<Item> items = data.getItems();
 
         // The row layout comes from category-item-row xml file, nothing is built here
-
         catalogListView.setCellFactory(lv -> new ItemListCell(data.getCategoryNames(), this::loadItems));
-        
-        allItems.setAll(items);
-        
-        fillCategoryFilter(data.getCategories());
 
+        allItems.setAll(items);
+
+        fillCategoryFilter(data.getCategories());
 
         // Replace the hardcoded numbers with the real ones
         int total = 0;
@@ -176,9 +176,9 @@ public class ProductCategoryController {
         catalogProductsCountLabel.setText(String.valueOf(count));
         averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
     }
-    
+
     private void fillCategoryFilter(List<Category> categories) {
-        
+
         List<Category> options = new ArrayList<>();
         options.add(new Category(ALL_CATEGORIES_ID, "All"));   // first option = no filtering
         options.addAll(categories);
@@ -186,13 +186,14 @@ public class ProductCategoryController {
         filterCategoryComboBox.setItems(FXCollections.observableArrayList(options));
         filterCategoryComboBox.getSelectionModel().selectFirst();
     }
-    
-    
-    private void setupListAndFilter() {
-       //The list always shows the filtered view of the items
-        catalogListView.setItems(filteredItems);
 
-       //The combo box holds Category objects, so tell it to display their names
+    private void setupListAndFilter() {
+        //The list always shows the filtered view of the items
+        catalogListView.setItems(filteredItems);
+        catalogListView.prefHeightProperty().bind(
+        Bindings.size(filteredItems).multiply(54).add(10));
+
+        //The combo box holds Category objects, so tell it to display their names
         filterCategoryComboBox.setConverter(new StringConverter<Category>() {
             @Override
             public String toString(Category category) {
@@ -205,8 +206,7 @@ public class ProductCategoryController {
             }
         });
     }
-    
-    
+
     @FXML
     private void handleShowClients(ActionEvent event) {
         try {
@@ -281,7 +281,7 @@ public class ProductCategoryController {
 
     @FXML
     private void handleFilterCategory() {
-       applyFilter();
+        applyFilter();
     }
 
     @FXML
@@ -316,10 +316,10 @@ public class ProductCategoryController {
             DialogUtils.showError("Database Error", "Failed to add category.", e);
         }
     }
-    
+
     private void updateAveragePrice() {
         int total = 0;
-        for (Item item : filteredItems) {          
+        for (Item item : filteredItems) {
             if (item.getPrice() != null) {
                 total += item.getPrice().intValue();
             }
@@ -327,7 +327,6 @@ public class ProductCategoryController {
         int count = filteredItems.size();
         averageCatalogPriceLabel.setText(String.valueOf(count == 0 ? 0 : total / count));
     }
-    
 
     private void applyFilter() {
         Category selected = filterCategoryComboBox.getValue();
@@ -366,7 +365,6 @@ public class ProductCategoryController {
         }
     }
 
-
     private void clearFields() {
 
         productNameField.clear();
@@ -380,8 +378,7 @@ public class ProductCategoryController {
 
     @FXML
     private void searchForItem() {
-         applyFilter();
+        applyFilter();
     }
 
-   
 }

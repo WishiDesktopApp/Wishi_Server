@@ -22,6 +22,9 @@ public class LoginActionHandler {
     public LoginActionHandler(Runnable onAuthChanged) {
         this.onAuthChanged = onAuthChanged;
     }
+     public Integer getLoggedInUserId() {
+        return loggedInUserId;
+    }
 
     public Response login(Request request) {
         User credentials;

@@ -324,25 +324,29 @@ BUTTONS
 INPUTS: TextField, TextArea, ComboBox
 
 ---------------------------------------------------------------------------- */
-.text-field,
-.combo-box,
 #productDescriptionArea {
--fx-background-color: #FFFFFF;
--fx-border-color: #CBD5E1;
--fx-border-width: 1px;
--fx-border-radius: 10px;
--fx-background-radius: 10px;
--fx-padding: 7px 11px;
--fx-font-size: 12px;
--fx-text-fill: #1E293B;
--fx-prompt-text-fill: #94A3B8;
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 4px;
+    -fx-font-size: 12px;
+    -fx-text-fill: #1E293B;
+    -fx-prompt-text-fill: #94A3B8;
 }
 
-.text-field:focused,
-.combo-box:focused,
+#productDescriptionArea .scroll-pane,
+#productDescriptionArea .scroll-pane > .viewport,
+#productDescriptionArea .content {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-insets: 0;
+}
+
 #productDescriptionArea:focused {
--fx-border-color: #3EC1C5;
--fx-effect: dropshadow(gaussian, rgba(62, 193, 197, 0.25), 4, 0, 0, 0);
+    -fx-border-color: #3EC1C5;
+    -fx-effect: dropshadow(gaussian, rgba(62, 193, 197, 0.25), 4, 0, 0, 0);
 }
 
 .combo-box .list-cell {
@@ -459,23 +463,37 @@ PRODUCT CATALOG LIST VIEW & CATEGORY ITEM ROW (CategoryItemRow.fxml)
 }
 
 #catalogListView .list-cell {
--fx-background-color: #FFFFFF;
--fx-border-color: transparent transparent #F1F5F9 transparent;
--fx-border-width: 0 0 1px 0;
--fx-padding: 2px 4px;
--fx-background-radius: 10px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 2px 4px;
+    -fx-background-radius: 10px;
 }
 
-#catalogListView .list-cell:hover {
--fx-background-color: rgba(62, 193, 197, 0.08);
+#catalogListView .list-cell:filled {
+    -fx-background-color: #FFFFFF;
 }
 
-#catalogListView .list-cell:selected {
--fx-background-color: rgba(62, 193, 197, 0.14);
--fx-border-color: #3EC1C5;
--fx-border-width: 1px;
--fx-border-radius: 10px;
+#catalogListView .list-cell:filled.catalog-row-divider {
+    -fx-border-color: transparent transparent #E2E8F0 transparent;
+    -fx-border-width: 0 0 1px 0;
 }
+
+#catalogListView .list-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+#catalogListView .list-cell:filled:hover {
+    -fx-background-color: rgba(62, 193, 197, 0.08);
+}
+
+#catalogListView .list-cell:filled:selected {
+    -fx-background-color: rgba(62, 193, 197, 0.14);
+    -fx-border-color: #3EC1C5;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+}
+
 
 #itemNameLabel {
 -fx-font-size: 13px;
@@ -582,4 +600,37 @@ PRODUCT CATALOG LIST VIEW & CATEGORY ITEM ROW (CategoryItemRow.fxml)
 .image-name-label {
     -fx-font-size: 10px;
     -fx-text-fill: #84939B;
+}
+
+/* Active Sidebar Button (matches client app) */
+.nav-button-active,
+.nav-button-active:focused,
+#navClientsButton.nav-button-active,
+#navProductCategoryButton.nav-button-active {
+    -fx-background-color: #E6F6F5;
+    -fx-text-fill: #147B7F;
+    -fx-border-color: #9EDBD7;
+    -fx-border-width: 1px;
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+    -fx-font-weight: 700;
+}
+
+.text-field,
+.combo-box {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #CBD5E1;
+    -fx-border-width: 1px;
+    -fx-border-radius: 10px;
+    -fx-background-radius: 10px;
+    -fx-padding: 7px 11px;
+    -fx-font-size: 12px;
+    -fx-text-fill: #1E293B;
+    -fx-prompt-text-fill: #94A3B8;
+}
+
+.text-field:focused,
+.combo-box:focused {
+    -fx-border-color: #3EC1C5;
+    -fx-effect: dropshadow(gaussian, rgba(62, 193, 197, 0.25), 4, 0, 0, 0);
 }

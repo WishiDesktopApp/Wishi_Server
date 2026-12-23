@@ -9,6 +9,7 @@ import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.json.bind.JsonbException;
 import java.sql.SQLException;
+import java.util.function.IntFunction;
 
 public class RequestHandler {
 
@@ -17,23 +18,26 @@ public class RequestHandler {
     private final LoginActionHandler loginHandler;
     private final WishActionHandler wishHandler;
     private final FriendActionHandler friendHandler;
-    private final CatalogActionHandler catalogHandler = new CatalogActionHandler();
+    private final CatalogActionHandler catalogHandler;
 
     public RequestHandler() {
-        this(new LoginActionHandler(), new WishActionHandler(), new FriendActionHandler());
+        this(new LoginActionHandler(), new WishActionHandler(), new FriendActionHandler(), new CatalogActionHandler());
     }
 
     public RequestHandler(LoginActionHandler loginHandler, WishActionHandler wishHandler) {
-        this(loginHandler, wishHandler, new FriendActionHandler());
+        this(loginHandler, wishHandler, new FriendActionHandler(), new CatalogActionHandler());
     }
 
     public RequestHandler(
             LoginActionHandler loginHandler,
             WishActionHandler wishHandler,
-            FriendActionHandler friendHandler) {
+            FriendActionHandler friendHandler,
+            CatalogActionHandler catalogHandler
+    ) {
         this.loginHandler = loginHandler;
         this.wishHandler = wishHandler;
         this.friendHandler = friendHandler;
+        this.catalogHandler = catalogHandler;
     }
 
     public Response processLine(String requestLine, String clientAddress) {
@@ -58,17 +62,19 @@ public class RequestHandler {
         switch (action) {
             case Actions.LOGIN:
                 return loginHandler.login(request);
+
             case Actions.REGISTER:
                 return loginHandler.register(request);
-            case Actions.GET_RANDOM_WISH:
-                try {
-                    return wishHandler.getRandomWish(request);
-                } catch (SQLException | RuntimeException ex) {
-                    ServerLogger.log("ERROR", "Failed to load wish: " + ex.getMessage());
-                    return new Response(false, "Could not load wish.", null);
-                }
+
+            case Actions.GET_MY_WISH:
+                return forLoggedInUser(wishHandler::getMyWishes);
+
+            case Actions.ADD_WISH:
+               return forLoggedInUser(userId -> wishHandler.addWish(userId, request));
+
             case Actions.GET_CATALOG:
-                return handleGetCatalog(request);
+                return forLoggedInUser(catalogHandler::getCatalog);
+
             case Actions.SEND_FRIEND_REQUEST:
             case Actions.GET_RECEIVED_REQUESTS:
             case Actions.GET_SENT_REQUESTS:
@@ -81,23 +87,13 @@ public class RequestHandler {
                 return new Response(false, "Unknown action: " + action, null);
         }
     }
-
-    private Response handleGetCatalog(Request request) {
-        try {
-            return catalogHandler.getCatalog(request);
-        } catch (SQLException | RuntimeException ex) {
-            ServerLogger.log("ERROR", "Failed to load products: " + ex.getMessage());
-            return new Response(false, "Could not load products.", null);
+    
+    //user id always comes from the server session,
+    private Response forLoggedInUser(IntFunction<Response> action) {
+        Integer userId = loginHandler.getLoggedInUserId();
+        if (userId == null) {
+            return new Response(false, "Please log in first.", null);
         }
+        return action.apply(userId);
     }
-
-    private Response handleGetRandomWish(Request request) {
-        try {
-            return wishHandler.getRandomWish(request);
-        } catch (SQLException | RuntimeException ex) {
-            ServerLogger.log("ERROR", "Failed to load wish: " + ex.getMessage());
-            return new Response(false, "Could not load wish.", null);
-        }
-    }
-
 }

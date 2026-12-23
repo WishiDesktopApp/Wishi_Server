@@ -73,6 +73,9 @@ public class ClientsStatusController {
 
     @FXML
     private void initialize() {
+        navClientsButton.getStyleClass().remove("nav-button-active");
+        navProductCategoryButton.getStyleClass().remove("nav-button-active");
+        navClientsButton.getStyleClass().add("nav-button-active");
         Platform.runLater(() -> navClientsButton.requestFocus());
         Server.setOnStateChanged(this::refreshAll);
         updateServerUI();
@@ -167,7 +170,7 @@ public class ClientsStatusController {
         userNameColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.28));
         birthDateColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.20));
         userStatusColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.18));
-        actionColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.22));
+        actionColumn.prefWidthProperty().bind(clientsTableView.widthProperty().multiply(0.25));
     }
 
     private <T> Callback<TableColumn.CellDataFeatures<User, T>, ObservableValue<T>> valueOf(Function<User, T> getter) {

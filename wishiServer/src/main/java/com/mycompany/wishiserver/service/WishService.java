@@ -18,18 +18,13 @@ import java.util.Random;
 public class WishService {
     
     private final WishDAO wishDAO = new WishDAO();
-    private final Random random = new Random();
-
-    /**
-     * Picks one wish at random from all the wishes in the DB.
-     */
-    public Optional<WishCardData> getRandomWish() throws SQLException {
-        List<Integer> wishIds = wishDAO.getAllWishIds();
-        if (wishIds.isEmpty()) {
-            return Optional.empty();
-        }
-        int randomWishId = wishIds.get(random.nextInt(wishIds.size()));
-        return wishDAO.findWishCardById(randomWishId);
+   
+    public List<WishCardData> getWishesForUser(int userId) throws SQLException {
+        return wishDAO.getWishesByUserId(userId);
+    }
+    
+    public boolean addWish(int userId, int itemId) throws SQLException {
+        return wishDAO.addWishForUser(userId, itemId);
     }
     
 }
