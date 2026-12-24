@@ -15,10 +15,10 @@ INSERT INTO FRIENDSHIP (requester_id, receiver_id, status) VALUES
     (1, 3, 'PENDING');
 
 -- 4. ITEM (IDs 1, 2, 3)
-INSERT INTO ITEM (name, price, description, image_url, category_id) VALUES
-    ('Wireless Headphones', 149.99, 'Noise-cancelling over-ear headphones', 'https://example.com/headphones.jpg', 1),
-    ('Mechanical Keyboard', 89.50, 'Compact 75% mechanical keyboard', 'https://example.com/keyboard.jpg', 1),
-    ('Clean Code', 35.00, 'A Handbook of Agile Software Craftsmanship', 'https://example.com/cleancode.jpg', 2);
+INSERT INTO ITEM (name, price, description, category_id) VALUES
+    ('Wireless Headphones', 149.99, 'Noise-cancelling over-ear headphones', 1),
+    ('Mechanical Keyboard', 89.50, 'Compact 75% mechanical keyboard', 1),
+    ('Clean Code', 35.00, 'A Handbook of Agile Software Craftsmanship', 2);
 
 -- 5. WISH_LIST (IDs 1, 2)
 INSERT INTO WISH_LIST (name, description, user_id) VALUES

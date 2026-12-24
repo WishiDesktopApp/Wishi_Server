@@ -20,9 +20,9 @@ import java.util.List;
  */
 public class ItemDAO {
 
-    private static final String SELECT_ALL = "SELECT item_id, name, price, description, image_url, category_id "
+    private static final String SELECT_ALL = "SELECT item_id, name, price, description, image_data, category_id "
             + "FROM ITEM ORDER BY item_id";
-    private static final String UPDATE_ITEM = "UPDATE ITEM SET name = ?, price = ?, description = ?, image_url = ?, category_id = ? WHERE item_id = ?";
+    private static final String UPDATE_ITEM = "UPDATE ITEM SET name = ?, price = ?, description = ?, image_data = ?, category_id = ? WHERE item_id = ?";
 
     public List<Item> getAllItems() throws SQLException {
         List<Item> items = new ArrayList<>();
@@ -37,7 +37,7 @@ public class ItemDAO {
                         rs.getString("name"),
                         rs.getBigDecimal("price"),
                         rs.getString("description"),
-                        rs.getString("image_url"),
+                        rs.getBytes("image_data"),
                         rs.getInt("category_id")));
             }
         }
@@ -64,7 +64,7 @@ public class ItemDAO {
             ps.setString(1, item.getName());
             ps.setBigDecimal(2, item.getPrice());
             ps.setString(3, item.getDescription());
-            ps.setString(4, item.getImageUrl());
+            ps.setBytes(4, item.getImageData());
             ps.setInt(5, item.getCategoryId());
             ps.setInt(6, item.getItemId());
 
@@ -79,13 +79,13 @@ public class ItemDAO {
     }
 
     public void insertItem(Item item) throws SQLException {
-        String sql = "INSERT INTO ITEM (name, price, description, image_url, category_id) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO ITEM (name, price, description, image_data, category_id) VALUES (?, ?, ?, ?, ?)";
         try (Connection con = DBConnection.getConnection();
                 PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, item.getName());
             ps.setBigDecimal(2, item.getPrice());
             ps.setString(3, item.getDescription());
-            ps.setString(4, item.getImageUrl());
+            ps.setBytes(4, item.getImageData());
             ps.setInt(5, item.getCategoryId());
             ps.executeUpdate();
             ServerLogger.log("DB", "Inserted item: " + item.getName()

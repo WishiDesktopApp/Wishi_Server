@@ -13,13 +13,13 @@
         <Insets bottom="8.0" left="8.0" right="8.0" top="8.0" />
     </padding>
 
-    <!-- Always visible: product name + icon -->
+    <!-- Always visible: product image and name -->
     <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <ImageView fx:id="itemIconView" fitHeight="48.0" fitWidth="48.0" preserveRatio="true" smooth="true" />
         <Label fx:id="itemNameLabel" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-        <ImageView fx:id="itemIconView" fitHeight="28.0" fitWidth="28.0" preserveRatio="true" />
     </HBox>
 
-    <!-- Details: hidden until the row is clicked (selected) -->
+    <!-- Details are shown when the row is selected. -->
     <HBox fx:id="itemDetailsBox" alignment="CENTER_LEFT" managed="false" spacing="10.0" visible="false">
         <Label fx:id="itemCategoryLabel" />
         <Label fx:id="itemIdLabel" />

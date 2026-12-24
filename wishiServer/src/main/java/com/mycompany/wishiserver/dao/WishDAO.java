@@ -21,15 +21,13 @@ import java.util.Optional;
  */
 public class WishDAO {
     
-    private static final String DUPLICATE_KEY_STATE = "23505";
-    
     private static final String SELECT_ALL_IDS
             = "SELECT wish_id FROM WISH ORDER BY wish_id";
 
     // A wish + its item + the item's category. PURCHASE exists only for a revealed gift.
     private static final String SELECT_WISH_CARD
             = "SELECT w.wish_id, w.status, i.name AS item_name, i.price, i.description, "
-            + "i.image_url, c.name AS category_name, p.wish_id AS purchase_wish_id "
+            + "i.image_data, c.name AS category_name, p.wish_id AS purchase_wish_id "
             + "FROM WISH w "
             + "JOIN ITEM i ON w.item_id = i.item_id "
             + "JOIN CATEGORY c ON i.category_id = c.category_id "
@@ -56,7 +54,7 @@ public class WishDAO {
 
     private static final String SELECT_WISHES_BY_USER
             = "SELECT w.wish_id, w.status, i.name AS item_name, i.price, i.description, "
-            + "i.image_url, c.name AS category_name, p.wish_id AS purchase_wish_id "
+            + "i.image_data, c.name AS category_name, p.wish_id AS purchase_wish_id "
             + "FROM WISH w "
             + "JOIN WISH_LIST wl ON w.wish_list_id = wl.wish_list_id "
             + "JOIN ITEM i ON w.item_id = i.item_id "
@@ -97,7 +95,7 @@ public class WishDAO {
         card.setItemName(rs.getString("item_name"));
         card.setPrice(rs.getBigDecimal("price"));
         card.setDescription(rs.getString("description"));
-        card.setImageUrl(rs.getString("image_url"));
+        card.setImageData(rs.getBytes("image_data"));
         card.setCategoryName(rs.getString("category_name"));
 
         boolean revealed = rs.getObject("purchase_wish_id") != null;
