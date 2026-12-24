@@ -5,6 +5,7 @@
 package com.mycompany.wishiserver.service;
 
 import com.mycompany.wishiserver.dao.WishDAO;
+import com.mycompany.wishiserver.dao.FriendshipDAO;
 import com.mycompany.wishiserver.model.WishCardData;
 import java.sql.SQLException;
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.Random;
 public class WishService {
     
     private final WishDAO wishDAO = new WishDAO();
+    private final FriendshipDAO friendshipDAO = new FriendshipDAO();
    
     public List<WishCardData> getWishesForUser(int userId) throws SQLException {
         return wishDAO.getWishesByUserId(userId);
@@ -25,6 +27,13 @@ public class WishService {
     
     public boolean addWish(int userId, int itemId) throws SQLException {
         return wishDAO.addWishForUser(userId, itemId);
+    }
+
+    public List<WishCardData> getWishesForFriend(int userId, int friendId) throws SQLException {
+        if (friendId == userId || !friendshipDAO.areFriends(userId, friendId)) {
+            return null;
+        }
+        return wishDAO.getWishesByUserId(friendId);
     }
     
 }

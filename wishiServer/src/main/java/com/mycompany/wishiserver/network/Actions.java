@@ -26,6 +26,8 @@ public class Actions {
     public static final String SEARCH_USERS = "SEARCH_USERS";
     public static final String ADD_WISH = "ADD_WISH";
     public static final String REMOVE_WISH = "REMOVE_WISH";
+    public static final String GET_FRIEND_WISHES = "GET_FRIEND_WISHES";
+    public static final String GET_FRIEND_WISH = "GET_FRIEND_WISH";
     public static final String GET_MY_CHAT_ROOMS = "GET_MY_CHAT_ROOMS";
     public static final String OPEN_DIRECT_CHAT = "OPEN_DIRECT_CHAT";
     public static final String OPEN_WISH_CHAT = "OPEN_WISH_CHAT";

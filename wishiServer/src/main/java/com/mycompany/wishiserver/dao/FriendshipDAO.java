@@ -62,6 +62,12 @@ public class FriendshipDAO {
             + "AND ((requester_id = ? AND receiver_id = ?) "
             + "OR (requester_id = ? AND receiver_id = ?))";
 
+    private static final String CHECK_ACCEPTED_FRIENDSHIP =
+            "SELECT 1 FROM FRIENDSHIP "
+            + "WHERE status = 'ACCEPTED' "
+            + "AND ((requester_id = ? AND receiver_id = ?) "
+            + "OR (requester_id = ? AND receiver_id = ?))";
+
     public boolean sendFriendRequest(int requesterId, int receiverId) throws SQLException {
         if (requesterId == receiverId) {
             return false;
@@ -166,6 +172,19 @@ public class FriendshipDAO {
             ps.setInt(3, friendId);
             ps.setInt(4, userId);
             return ps.executeUpdate() > 0;
+        }
+    }
+
+    public boolean areFriends(int firstUserId, int secondUserId) throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(CHECK_ACCEPTED_FRIENDSHIP)) {
+            ps.setInt(1, firstUserId);
+            ps.setInt(2, secondUserId);
+            ps.setInt(3, secondUserId);
+            ps.setInt(4, firstUserId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 
