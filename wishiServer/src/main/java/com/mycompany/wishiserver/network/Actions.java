@@ -36,6 +36,7 @@ public class Actions {
     public static final String GET_CHAT_TARGETS = "GET_CHAT_TARGETS";
     public static final String NEW_CHAT_MESSAGE = "NEW_CHAT_MESSAGE";
     
+    
     private Actions() {
     }
 

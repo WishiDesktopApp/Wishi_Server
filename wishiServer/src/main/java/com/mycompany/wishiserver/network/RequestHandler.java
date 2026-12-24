@@ -81,10 +81,13 @@ public class RequestHandler {
                 return forLoggedInUser(wishHandler::getMyWishes);
 
             case Actions.ADD_WISH:
-               return forLoggedInUser(userId -> wishHandler.addWish(userId, request));
+                return forLoggedInUser(userId -> wishHandler.addWish(userId, request));
 
             case Actions.GET_CATALOG:
                 return forLoggedInUser(catalogHandler::getCatalog);
+
+            case Actions.REMOVE_WISH:
+                return forLoggedInUser(userId -> wishHandler.removeWish(userId, request));
 
             case Actions.SEND_FRIEND_REQUEST:
             case Actions.GET_RECEIVED_REQUESTS:
@@ -110,7 +113,7 @@ public class RequestHandler {
                 return new Response(false, "Unknown action: " + action, null);
         }
     }
-    
+
     //user id always comes from the server session,
     private Response forLoggedInUser(IntFunction<Response> action) {
         Integer userId = loginHandler.getLoggedInUserId();

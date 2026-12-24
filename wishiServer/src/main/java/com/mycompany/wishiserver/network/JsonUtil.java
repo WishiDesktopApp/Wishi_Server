@@ -6,6 +6,8 @@ package com.mycompany.wishiserver.network;
 
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
+import jakarta.json.bind.JsonbConfig;
+import jakarta.json.bind.config.BinaryDataStrategy;
 
 /**
  *
@@ -13,7 +15,10 @@ import jakarta.json.bind.JsonbBuilder;
  */
 public class JsonUtil {
     
-    private static final Jsonb JSONB = JsonbBuilder.create();
+    //private static final Jsonb JSONB = JsonbBuilder.create();
+    private static final Jsonb JSONB = JsonbBuilder.create(
+    new JsonbConfig().withBinaryDataStrategy(BinaryDataStrategy.BASE_64)
+);
 
     private JsonUtil() {}
 

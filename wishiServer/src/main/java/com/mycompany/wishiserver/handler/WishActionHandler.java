@@ -14,7 +14,6 @@ import com.mycompany.wishiserver.service.WishService;
 import jakarta.json.bind.JsonbException;
 import java.sql.SQLException;
 import java.util.List;
-import java.util.Optional;
 
 /**
  *
@@ -34,7 +33,7 @@ public class WishActionHandler {
     }
 
     public Response addWish(int userId, Request request) {
-        Integer itemId = parseItemId(request.getData());
+        Integer itemId = parseId(request.getData());
         if (itemId == null) {
             return new Response(false, "Invalid product.", null);
         }
@@ -50,7 +49,34 @@ public class WishActionHandler {
         }
     }
 
-    private Integer parseItemId(String data) {
+//    private Integer parseItemId(String data) {
+//        if (data == null) {
+//            return null;
+//        }
+//        try {
+//            return Integer.valueOf(data.trim());
+//        } catch (NumberFormatException ex) {
+//            return null;
+//        }
+//    }
+
+    public Response removeWish(int userId, Request request) {
+        Integer wishId = parseId(request.getData());
+        if (wishId == null) {
+            return new Response(false, "Invalid wish.", null);
+        }
+        try {
+            if (!wishService.removeWish(userId, wishId)) {
+                return new Response(false,
+                        "This item can't be removed. Your friends may already be contributing to it.", null);
+            }
+        } catch (SQLException ex) {
+            System.getLogger(WishActionHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+        return new Response(true, "Wish removed successfully.", null);
+    }
+
+    private Integer parseId(String data) {
         if (data == null) {
             return null;
         }
