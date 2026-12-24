@@ -16,19 +16,19 @@ public class WishCardData {
     private String itemName;
     private BigDecimal price;
     private String description;
-    private String imageUrl;
+    private byte[] imageData;
     private String categoryName;
     private String status;
     private boolean revealed;   // true when the gift was revealed
     private String giftedBy;    // used only when revealed (for example "Omar Tarek & Salma Hassan")
 
     public WishCardData(int wishId, String itemName, BigDecimal price, String description,
-            String imageUrl, String categoryName, String status, boolean revealed, String giftedBy) {
+            byte[] imageData, String categoryName, String status, boolean revealed, String giftedBy) {
         this.wishId = wishId;
         this.itemName = itemName;
         this.price = price;
         this.description = description;
-        this.imageUrl = imageUrl;
+        this.imageData = imageData;
         this.categoryName = categoryName;
         this.status = status;
         this.revealed = revealed;
@@ -69,12 +69,12 @@ public class WishCardData {
         this.description = description;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public byte[] getImageData() {
+        return imageData;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setImageData(byte[] imageData) {
+        this.imageData = imageData;
     }
 
     public String getCategoryName() {

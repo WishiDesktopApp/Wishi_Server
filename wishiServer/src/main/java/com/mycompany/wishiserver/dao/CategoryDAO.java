@@ -26,11 +26,11 @@ public class CategoryDAO {
     private static final String INSERT_QUERY = "INSERT INTO CATEGORY (name) VALUES (?)";
 
     private static final String SELECT_ITEMS
-            = "SELECT item_id, name, price, description, image_url, category_id "
+            = "SELECT item_id, name, price, description, image_data, category_id "
             + "FROM ITEM ORDER BY name";
     
     private static final String SELECT_AVAILABLE_ITEMS
-            = "SELECT i.item_id, i.name, i.price, i.description, i.image_url, i.category_id "
+            = "SELECT i.item_id, i.name, i.price, i.description, i.image_data, i.category_id "
             + "FROM ITEM i "
             + "WHERE NOT EXISTS ( "
             + "    SELECT 1 FROM WISH w "
@@ -75,7 +75,7 @@ public class CategoryDAO {
                         rs.getString("name"),
                         rs.getBigDecimal("price"),
                         rs.getString("description"),
-                        rs.getString("image_url"),
+                        rs.getBytes("image_data"),
                         rs.getInt("category_id")));
             }
         }
@@ -103,7 +103,7 @@ public class CategoryDAO {
                 rs.getString("name"),
                 rs.getBigDecimal("price"),
                 rs.getString("description"),
-                rs.getString("image_url"),
+                rs.getBytes("image_data"),
                 rs.getInt("category_id"));
     }
 

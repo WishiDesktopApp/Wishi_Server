@@ -31,7 +31,7 @@ CREATE TABLE ITEM (
     name VARCHAR(150) NOT NULL,
     price DECIMAL(10, 2) NOT NULL,
     description VARCHAR(1000),
-    image_url VARCHAR(500),
+    image_data BLOB,
     category_id INT NOT NULL,
     PRIMARY KEY (item_id),
     FOREIGN KEY (category_id) REFERENCES CATEGORY (category_id)

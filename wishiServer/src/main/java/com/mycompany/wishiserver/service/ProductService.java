@@ -3,9 +3,7 @@ package com.mycompany.wishiserver.service;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
 import java.sql.SQLException;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -17,10 +15,9 @@ import com.mycompany.wishiserver.model.Item;
 import com.mycompany.wishiserver.model.ItemListData;
 
 public class ProductService {
-    private  CategoryDAO categoryDAO = new CategoryDAO();
+    private final CategoryDAO categoryDAO = new CategoryDAO();
 
     private final ItemDAO itemDAO = new ItemDAO();
-    private final CategoryService categoryService = new CategoryService();
 
     private static final ExecutorService DB_EXECUTOR = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "catalog-db-thread");
