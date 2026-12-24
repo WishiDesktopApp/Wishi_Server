@@ -30,13 +30,17 @@ class ClientHandler extends Thread {
     private PrintWriter out;
     private BufferedReader in;
     private final UserService userService = new UserService();
-    
-   
+    private Integer registeredUserId;
 
     public ClientHandler(Socket clientSocket, Runnable onClientsChanged) {
         this.clientSocket = clientSocket;
         this.onClientsChanged = onClientsChanged;
-        this.loginHandler = new LoginActionHandler(onClientsChanged);
+        this.loginHandler = new LoginActionHandler(() -> {
+            syncPushRegistration();
+            if (onClientsChanged != null) {
+                onClientsChanged.run();
+            }
+        });
         this.requestHandler = new RequestHandler(loginHandler, new WishActionHandler());
         try {
             out = new PrintWriter(
@@ -66,7 +70,7 @@ class ClientHandler extends Thread {
                 Response response = requestHandler.processLine(
                         requestLine,
                         String.valueOf(clientSocket.getRemoteSocketAddress()));
-                out.println(JSONB.toJson(response));
+                sendResponse(response);
             }
         } catch (IOException ex) {
             // Client disconnected or stream closed
@@ -74,11 +78,34 @@ class ClientHandler extends Thread {
             cleanup();
         }
     }
-    
-    
-   
+
+    synchronized void sendResponse(Response response) {
+        if (out != null && response != null && clientSocket != null && !clientSocket.isClosed()) {
+            out.println(JSONB.toJson(response));
+        }
+    }
+
+    private void syncPushRegistration() {
+        Integer newUserId = loginHandler.getLoggedInUserId();
+        if (registeredUserId != null && !registeredUserId.equals(newUserId)) {
+            PushManager.unregister(registeredUserId, this);
+            registeredUserId = null;
+        }
+        if (newUserId != null && !newUserId.equals(registeredUserId)) {
+            PushManager.register(newUserId, this);
+            registeredUserId = newUserId;
+        }
+    }
+
+    private void unregisterPush() {
+        if (registeredUserId != null) {
+            PushManager.unregister(registeredUserId, this);
+            registeredUserId = null;
+        }
+    }
 
     void cleanup() {
+        unregisterPush();
         loginHandler.logout();
         if (clientsVector.remove(this)) {
             ServerLogger.log("CLIENT", "Client disconnected: " + clientSocket.getRemoteSocketAddress());

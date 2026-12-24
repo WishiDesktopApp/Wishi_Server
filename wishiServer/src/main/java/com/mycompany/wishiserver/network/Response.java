@@ -2,6 +2,7 @@ package com.mycompany.wishiserver.network;
 
 public class Response {
 
+    private String action;
     private boolean success;
     private String message;
     private String data;
@@ -10,9 +11,22 @@ public class Response {
     }
 
     public Response(boolean success, String message, String data) {
+        this(null, success, message, data);
+    }
+
+    public Response(String action, boolean success, String message, String data) {
+        this.action = action;
         this.success = success;
         this.message = message;
         this.data = data;
+    }
+
+    public String getAction() {
+        return action;
+    }
+
+    public void setAction(String action) {
+        this.action = action;
     }
 
     public boolean isSuccess() {
