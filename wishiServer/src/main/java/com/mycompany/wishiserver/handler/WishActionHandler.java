@@ -49,16 +49,7 @@ public class WishActionHandler {
         }
     }
 
-//    private Integer parseItemId(String data) {
-//        if (data == null) {
-//            return null;
-//        }
-//        try {
-//            return Integer.valueOf(data.trim());
-//        } catch (NumberFormatException ex) {
-//            return null;
-//        }
-//    }
+
 
     public Response removeWish(int userId, Request request) {
         Integer wishId = parseId(request.getData());
