@@ -54,6 +54,7 @@ class ClientHandler extends Thread {
             if (onClientsChanged != null) {
                 onClientsChanged.run();
             }
+            setDaemon(true);
             start();
         } catch (IOException ex) {
             ServerLogger.log("ERROR", "Client connection setup failed: " + ex.getMessage());
