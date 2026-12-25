@@ -17,11 +17,9 @@ public class FriendshipDAO {
     public static final String STATUS_ACCEPTED = "ACCEPTED";
     public static final String STATUS_DECLINED = "DECLINED";
 
-    private static final String INSERT_REQUEST =
-            "INSERT INTO FRIENDSHIP (requester_id, receiver_id, status) VALUES (?, ?, ?)";
+    private static final String INSERT_REQUEST = "INSERT INTO FRIENDSHIP (requester_id, receiver_id, status) VALUES (?, ?, ?)";
 
-    private static final String SELECT_RECEIVED_REQUESTS =
-            "SELECT f.requester_id, f.receiver_id, requester_user.name AS requester_name, "
+    private static final String SELECT_RECEIVED_REQUESTS = "SELECT f.requester_id, f.receiver_id, requester_user.name AS requester_name, "
             + "receiver_user.name AS receiver_name, f.status, f.requested_at "
             + "FROM FRIENDSHIP f "
             + "JOIN USERS requester_user ON requester_user.user_id = f.requester_id "
@@ -29,8 +27,7 @@ public class FriendshipDAO {
             + "WHERE f.receiver_id = ? AND f.status = 'PENDING' "
             + "ORDER BY f.requested_at DESC";
 
-    private static final String SELECT_SENT_REQUESTS =
-            "SELECT f.requester_id, f.receiver_id, requester_user.name AS requester_name, "
+    private static final String SELECT_SENT_REQUESTS = "SELECT f.requester_id, f.receiver_id, requester_user.name AS requester_name, "
             + "receiver_user.name AS receiver_name, f.status, f.requested_at "
             + "FROM FRIENDSHIP f "
             + "JOIN USERS requester_user ON requester_user.user_id = f.requester_id "
@@ -38,12 +35,10 @@ public class FriendshipDAO {
             + "WHERE f.requester_id = ? AND f.status = 'PENDING' "
             + "ORDER BY f.requested_at DESC";
 
-    private static final String UPDATE_REQUEST_STATUS =
-            "UPDATE FRIENDSHIP SET status = ? "
+    private static final String UPDATE_REQUEST_STATUS = "UPDATE FRIENDSHIP SET status = ? "
             + "WHERE requester_id = ? AND receiver_id = ?";
 
-    private static final String SELECT_FRIENDS =
-            "SELECT u.user_id, u.name, u.password, u.birth_date, u.status "
+    private static final String SELECT_FRIENDS = "SELECT u.user_id, u.name, u.password, u.birth_date, u.status "
             + "FROM FRIENDSHIP f "
             + "JOIN USERS u ON u.user_id = "
             + "CASE WHEN f.requester_id = ? THEN f.receiver_id ELSE f.requester_id END "
@@ -51,13 +46,11 @@ public class FriendshipDAO {
             + "AND f.status = 'ACCEPTED' "
             + "ORDER BY u.name";
 
-    private static final String CHECK_EXISTING_REQUEST =
-            "SELECT 1 FROM FRIENDSHIP "
+    private static final String CHECK_EXISTING_REQUEST = "SELECT 1 FROM FRIENDSHIP "
             + "WHERE (requester_id = ? AND receiver_id = ?) "
             + "OR (requester_id = ? AND receiver_id = ?)";
 
-    private static final String REMOVE_FRIEND =
-            "DELETE FROM FRIENDSHIP "
+    private static final String REMOVE_FRIEND = "DELETE FROM FRIENDSHIP "
             + "WHERE status = 'ACCEPTED' "
             + "AND ((requester_id = ? AND receiver_id = ?) "
             + "OR (requester_id = ? AND receiver_id = ?))";
@@ -215,5 +208,28 @@ public class FriendshipDAO {
         }
         user.setStatus(rs.getInt("status"));
         return user;
+    }
+
+    public boolean areAcceptedFriends(int userId1, int userId2)
+            throws SQLException {
+
+        String sql = "SELECT COUNT(*) "
+                + "FROM FRIENDSHIP "
+                + "WHERE status = 'ACCEPTED' "
+                + "AND ((requester_id = ? AND receiver_id = ?) "
+                + "OR (requester_id = ? AND receiver_id = ?))";
+
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, userId1);
+            ps.setInt(2, userId2);
+            ps.setInt(3, userId2);
+            ps.setInt(4, userId1);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        }
     }
 }

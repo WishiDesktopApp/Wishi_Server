@@ -21,6 +21,7 @@ public class WishCardData {
     private String status;
     private boolean revealed;   // true when the gift was revealed
     private String giftedBy;    // used only when revealed (for example "Omar Tarek & Salma Hassan")
+    private boolean contributed;
 
     public WishCardData(int wishId, String itemName, BigDecimal price, String description,
             byte[] imageData, String categoryName, String status, boolean revealed, String giftedBy) {
@@ -107,6 +108,14 @@ public class WishCardData {
 
     public String getGiftedBy() {
         return giftedBy;
+    }
+    
+    public boolean isContributed() {
+        return contributed;
+    }
+
+    public void setContributed(boolean contributed) {
+        this.contributed = contributed;
     }
 
 }
