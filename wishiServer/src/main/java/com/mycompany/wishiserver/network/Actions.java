@@ -35,8 +35,9 @@ public class Actions {
     public static final String GET_UNREAD_CHAT_COUNT = "GET_UNREAD_CHAT_COUNT";
     public static final String GET_CHAT_TARGETS = "GET_CHAT_TARGETS";
     public static final String NEW_CHAT_MESSAGE = "NEW_CHAT_MESSAGE";
-    
-    
+    public static final String GET_WISH_CONTRIBUTIONS = "GET_WISH_CONTRIBUTIONS";
+    public static final String ADD_CONTRIBUTION = "ADD_CONTRIBUTION";
+
     private Actions() {
     }
 
