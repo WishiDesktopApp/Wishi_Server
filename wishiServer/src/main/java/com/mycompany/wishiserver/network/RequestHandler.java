@@ -98,6 +98,10 @@ public class RequestHandler {
             case Actions.ADD_WISH:
                 return forLoggedInUser(userId -> wishHandler.addWish(userId, request));
 
+            case Actions.GET_FRIEND_WISHES:
+            case Actions.GET_FRIEND_WISH:
+                return forLoggedInUser(userId -> wishHandler.getFriendWishes(userId, request));
+
             case Actions.GET_CATALOG:
                 return forLoggedInUser(catalogHandler::getCatalog);
 

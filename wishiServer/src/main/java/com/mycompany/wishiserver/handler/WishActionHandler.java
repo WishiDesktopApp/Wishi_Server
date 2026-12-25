@@ -12,6 +12,12 @@ import com.mycompany.wishiserver.network.Request;
 import com.mycompany.wishiserver.network.Response;
 import com.mycompany.wishiserver.service.WishService;
 import jakarta.json.bind.JsonbException;
+import jakarta.json.Json;
+import jakarta.json.JsonException;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonReader;
+import jakarta.json.JsonValue;
+import java.io.StringReader;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -49,6 +55,50 @@ public class WishActionHandler {
         }
     }
 
+    public Response getFriendWishes(int userId, Request request) {
+        Integer friendId = parseFriendId(request == null ? null : request.getData());
+        if (friendId == null) {
+            return new Response(false, "Invalid friend.", null);
+        }
+        try {
+            List<WishCardData> wishes = wishService.getWishesForFriend(userId, friendId);
+            if (wishes == null) {
+                return new Response(false, "You can only view the wish list of an accepted friend.", null);
+            }
+            return new Response(true, "Friend wish list loaded.", JsonUtil.toJson(wishes));
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to load wish list of friend #" + friendId
+                    + " for user #" + userId + ": " + ex.getMessage());
+            return new Response(false, "Could not load the friend wish list.", null);
+        }
+    }
+
+    private Integer parseFriendId(String data) {
+        if (data == null || data.trim().isEmpty()) {
+            return null;
+        }
+        String trimmed = data.trim();
+        try {
+            return Integer.valueOf(trimmed);
+        } catch (NumberFormatException ex) {
+            try (JsonReader reader = Json.createReader(new StringReader(trimmed))) {
+                JsonObject object = reader.readObject();
+                JsonValue value = object.get("friendId");
+                if (value != null && value.getValueType() == JsonValue.ValueType.NUMBER) {
+                    return object.getJsonNumber("friendId").intValueExact();
+                }
+                value = object.get("userId");
+                if (value != null && value.getValueType() == JsonValue.ValueType.NUMBER) {
+                    return object.getJsonNumber("userId").intValueExact();
+                }
+            } catch (JsonException | ArithmeticException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private Integer parseItemId(String data) {
 
 
     public Response removeWish(int userId, Request request) {
