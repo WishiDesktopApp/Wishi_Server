@@ -3,6 +3,7 @@ package com.mycompany.wishiserver.network;
 import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.handler.CatalogActionHandler;
 import com.mycompany.wishiserver.handler.ChatActionHandler;
+import com.mycompany.wishiserver.handler.ContributionActionHandler;
 import com.mycompany.wishiserver.handler.FriendActionHandler;
 import com.mycompany.wishiserver.handler.LoginActionHandler;
 import com.mycompany.wishiserver.handler.WishActionHandler;
@@ -21,26 +22,40 @@ public class RequestHandler {
     private final FriendActionHandler friendHandler;
     private final CatalogActionHandler catalogHandler;
     private final ChatActionHandler chatHandler;
+    private final ContributionActionHandler contributionActionHandler;
 
     public RequestHandler() {
-        this(new LoginActionHandler(), new WishActionHandler(), new FriendActionHandler(), new CatalogActionHandler());
+        this(
+                new LoginActionHandler(),
+                new WishActionHandler(),
+                new FriendActionHandler(),
+                new CatalogActionHandler(),
+                new ContributionActionHandler());
     }
 
-    public RequestHandler(LoginActionHandler loginHandler, WishActionHandler wishHandler) {
-        this(loginHandler, wishHandler, new FriendActionHandler(), new CatalogActionHandler());
+    public RequestHandler(
+            LoginActionHandler loginHandler,
+            WishActionHandler wishHandler) {
+        this(
+                loginHandler,
+                wishHandler,
+                new FriendActionHandler(),
+                new CatalogActionHandler(),
+                new ContributionActionHandler());
     }
 
     public RequestHandler(
             LoginActionHandler loginHandler,
             WishActionHandler wishHandler,
             FriendActionHandler friendHandler,
-            CatalogActionHandler catalogHandler
-    ) {
+            CatalogActionHandler catalogHandler,
+            ContributionActionHandler contributionActionHandler) {
         this.loginHandler = loginHandler;
         this.wishHandler = wishHandler;
         this.friendHandler = friendHandler;
         this.catalogHandler = catalogHandler;
         this.chatHandler = new ChatActionHandler(loginHandler);
+        this.contributionActionHandler = contributionActionHandler;
     }
 
     public Response processLine(String requestLine, String clientAddress) {
@@ -109,12 +124,17 @@ public class RequestHandler {
             case Actions.GET_UNREAD_CHAT_COUNT:
             case Actions.GET_CHAT_TARGETS:
                 return chatHandler.handle(request);
+            case Actions.ADD_CONTRIBUTION:
+                return forLoggedInUser(
+                        userId -> contributionActionHandler.addContribution(
+                                request,
+                                userId));
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }
     }
 
-    //user id always comes from the server session,
+    // user id always comes from the server session,
     private Response forLoggedInUser(IntFunction<Response> action) {
         Integer userId = loginHandler.getLoggedInUserId();
         if (userId == null) {
