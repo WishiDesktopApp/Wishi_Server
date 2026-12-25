@@ -79,5 +79,13 @@ public class UserService {
             ServerLogger.log("ERROR", "Failed to set user #" + userId + " offline: " + ex.getMessage());
         }
     }
+
+    public void setAllOffline() {
+        try {
+            userDAO.setAllOffline();
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to reset users offline: " + ex.getMessage());
+        }
+    }
     
 }
