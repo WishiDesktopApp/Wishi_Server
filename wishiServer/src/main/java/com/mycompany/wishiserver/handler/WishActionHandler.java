@@ -98,7 +98,6 @@ public class WishActionHandler {
         return null;
     }
 
-    private Integer parseItemId(String data) {
 
 
     public Response removeWish(int userId, Request request) {
@@ -116,7 +115,7 @@ public class WishActionHandler {
         }
         return new Response(true, "Wish removed successfully.", null);
     }
-
+    
     private Integer parseId(String data) {
         if (data == null) {
             return null;
