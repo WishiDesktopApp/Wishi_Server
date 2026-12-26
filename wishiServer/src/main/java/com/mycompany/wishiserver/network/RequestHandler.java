@@ -133,6 +133,11 @@ public class RequestHandler {
                         userId -> contributionActionHandler.addContribution(
                                 request,
                                 userId));
+            case Actions.GET_WISH_CONTRIBUTIONS:
+                return forLoggedInUser(
+                        userId -> contributionActionHandler.getWishContributions(
+                                request,
+                                userId));
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }

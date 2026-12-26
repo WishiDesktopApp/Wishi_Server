@@ -2,9 +2,11 @@ package com.mycompany.wishiserver.service;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.List;
 
 import com.mycompany.wishiserver.dao.ContributionDAO;
 import com.mycompany.wishiserver.dao.FriendshipDAO;
+import com.mycompany.wishiserver.model.Contribution;
 
 public class ContributionService {
     private final ContributionDAO contributionDAO;
@@ -43,5 +45,22 @@ public class ContributionService {
 
         return contributionDAO.addContribution(
                 contributorId, wishId, amount);
+    }
+
+    public List<Contribution> getContributionsForWish(
+            int userId,
+            int wishId) throws SQLException {
+
+        if (userId <= 0 || wishId <= 0) {
+            throw new IllegalArgumentException("Invalid user or wish ID.");
+        }
+
+        int ownerId = contributionDAO.getWishOwnerId(wishId);
+        if (userId == ownerId || !friendDAO.areAcceptedFriends(userId, ownerId)) {
+            throw new IllegalArgumentException(
+                    "You can only view contributions for an accepted friend's wish.");
+        }
+
+        return contributionDAO.getContributionsByWishId(wishId);
     }
 }
