@@ -30,12 +30,15 @@ public class ContributionDAO {
     private static final String INSERT_CONTRIBUTION = "INSERT INTO CONTRIBUTION "
             + "(amount, contributor_id, wish_id) "
             + "VALUES (?, ?, ?)";
-    //private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.price, wl.user_id AS owner_id "
-    private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.price, i.name AS item_name, wl.user_id AS owner_id "
-            + "FROM WISH w "
-            + "JOIN WISH_LIST wl ON w.wish_list_id = wl.wish_list_id "
-            + "JOIN ITEM i ON w.item_id = i.item_id "
-            + "WHERE w.wish_id = ?";
+    
+
+    private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.name AS item_name, i.price, "
+        + "wl.user_id AS owner_id, u.name AS owner_name "
+        + "FROM WISH w "
+        + "JOIN WISH_LIST wl ON w.wish_list_id = wl.wish_list_id "
+        + "JOIN USERS u ON wl.user_id = u.user_id "
+        + "JOIN ITEM i ON w.item_id = i.item_id "
+        + "WHERE w.wish_id = ?";
 
     private static final String SELECT_TOTAL_CONTRIBUTIONS = "SELECT COALESCE(SUM(amount), 0) AS total "
             + "FROM CONTRIBUTION "
@@ -133,6 +136,7 @@ public class ContributionDAO {
                     BigDecimal itemPrice;
                     int ownerId;
                     String itemName;
+                    String ownerName;
 
                     try (PreparedStatement ps = con.prepareStatement(SELECT_WISH_INFO)) {
 
@@ -148,6 +152,7 @@ public class ContributionDAO {
                             itemPrice = rs.getBigDecimal("price");
                             ownerId = rs.getInt("owner_id");
                             itemName = rs.getString("item_name");
+                            ownerName = rs.getString("owner_name");
                         }
                     }
 
@@ -206,7 +211,7 @@ public class ContributionDAO {
                     
                     // 9. Save the notifications in the same transaction
                     notifications = createContributionNotifications(
-                            con, wishId, ownerId, contributorId,
+                            con, wishId, ownerId, ownerName , contributorId,
                             itemName, amount, remainingAfter, isCompleted);
 
                     // 10. Commit transaction
@@ -395,6 +400,7 @@ public class ContributionDAO {
             Connection con,
             int wishId,
             int ownerId,
+            String ownerName,
             int currentContributorId,
             String itemName,
             BigDecimal amount,
@@ -402,6 +408,7 @@ public class ContributionDAO {
             boolean isCompleted) throws SQLException {
 
         List<Notification> created = new ArrayList<>();
+       String wish = "**" + ownerName + "**'s wish \"" + itemName + "\"";
 
         // Scenario 1: Notify the wish owner when contribution reaches 100%
         if (isCompleted) {
@@ -418,8 +425,8 @@ public class ContributionDAO {
                     : TYPE_FRIEND_CONTRIBUTION;
 
             String contributorMessage = isCompleted
-                    ? "A friend contributed " + amount + " EGP and completed \"" + itemName + "\"!"
-                    : "A friend contributed " + amount + " EGP to \"" + itemName
+                    ?  wish + "A friend contributed " + amount + " EGP and completed \"" + itemName + "\"!"
+                    : wish + "A friend contributed " + amount + " EGP to \"" + itemName
                             + "\". Remaining: " + remainingAfter + " EGP.";
 
             created.addAll(notificationDAO.insertNotifications(
