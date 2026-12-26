@@ -5,6 +5,7 @@ import com.mycompany.wishiserver.dao.FriendshipDAO;
 import com.mycompany.wishiserver.model.User;
 import com.mycompany.wishiserver.network.Actions;
 import com.mycompany.wishiserver.network.JsonUtil;
+import com.mycompany.wishiserver.network.PushManager;
 import com.mycompany.wishiserver.network.Request;
 import com.mycompany.wishiserver.network.Response;
 import com.mycompany.wishiserver.service.FriendService;
@@ -51,10 +52,29 @@ public class FriendActionHandler {
                     if (!hasIds(data.requesterId, data.receiverId)) {
                         return invalidFields();
                     }
-                    return result(friendService.sendFriendRequest(
-                            data.requesterId, data.receiverId),
-                            "Friend request sent.", "Could not send friend request.");
 
+                    boolean sent = friendService.sendFriendRequest(
+                            data.requesterId,
+                            data.receiverId);
+
+                    if (sent) {
+                        Response pushResponse = new Response(
+                                Actions.FRIEND_REQUEST_RECEIVED,
+                                true,
+                                "You have received a new friend request.",
+                                null);
+
+                        PushManager.pushToUsers(
+                                List.of(data.receiverId),
+                                data.requesterId,
+                                pushResponse);
+                    }
+
+                    return result(
+                            sent,
+                            "Friend request sent.",
+                            "Could not send friend request.");
+                            
                 case Actions.GET_RECEIVED_REQUESTS:
                     Integer receiverId = data.userId != null ? data.userId : data.receiverId;
                     if (receiverId == null) {
@@ -78,8 +98,25 @@ public class FriendActionHandler {
                     if (!hasIds(data.requesterId, data.receiverId) || !isRequestStatus(status)) {
                         return invalidFields();
                     }
-                    return result(friendService.updateRequestStatus(
-                            data.requesterId, data.receiverId, status),
+
+                    boolean updated = friendService.updateRequestStatus(
+                            data.requesterId, data.receiverId, status);
+
+                    if (updated
+                            && FriendshipDAO.STATUS_ACCEPTED.equalsIgnoreCase(status)) {
+                        Response pushResponse = new Response(
+                                Actions.FRIEND_REQUEST_ACCEPTED,
+                                true,
+                                "Your friend request was accepted.",
+                                null);
+
+                        PushManager.pushToUsers(
+                                List.of(data.requesterId),
+                                data.receiverId,
+                                pushResponse);
+                    }
+
+                    return result(updated,
                             "Friend request status updated.", "Friend request was not updated.");
 
                 case Actions.GET_FRIENDS:
@@ -101,7 +138,23 @@ public class FriendActionHandler {
                     if (!hasIds(data.userId, data.friendId)) {
                         return invalidFields();
                     }
-                    return result(friendService.removeFriend(data.userId, data.friendId),
+
+                    boolean removed = friendService.removeFriend(data.userId, data.friendId);
+
+                    if (removed) {
+                        Response pushResponse = new Response(
+                                Actions.FRIEND_REMOVED,
+                                true,
+                                "A friend removed you.",
+                                null);
+
+                        PushManager.pushToUsers(
+                                List.of(data.friendId),
+                                data.userId,
+                                pushResponse);
+                    }
+
+                    return result(removed,
                             "Friend removed.", "Accepted friendship was not found.");
 
                 case Actions.SEARCH_USERS:
