@@ -40,6 +40,11 @@ public class Actions {
     public static final String GET_WISH_CONTRIBUTIONS = "GET_WISH_CONTRIBUTIONS";
     public static final String ADD_CONTRIBUTION = "ADD_CONTRIBUTION";
 
+    public static final String GET_NOTIFICATIONS = "GET_NOTIFICATIONS";
+    public static final String GET_UNREAD_NOTIFICATION_COUNT = "GET_UNREAD_NOTIFICATION_COUNT";
+    public static final String MARK_NOTIFICATION_READ = "MARK_NOTIFICATION_READ";
+    public static final String MARK_ALL_NOTIFICATIONS_READ = "MARK_ALL_NOTIFICATIONS_READ";
+
     private Actions() {
     }
 

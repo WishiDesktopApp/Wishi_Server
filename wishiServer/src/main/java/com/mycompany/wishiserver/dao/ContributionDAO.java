@@ -2,6 +2,8 @@ package com.mycompany.wishiserver.dao;
 
 import com.mycompany.wishiserver.database.DBConnection;
 import com.mycompany.wishiserver.model.Contribution;
+import com.mycompany.wishiserver.model.Notification;
+import com.mycompany.wishiserver.network.NotificationPusher;
 
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -11,6 +13,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class ContributionDAO {
 
@@ -53,6 +56,29 @@ public class ContributionDAO {
             + "FROM CONTRIBUTION "
             + "WHERE contributor_id = ? "
             + "ORDER BY contributed_at DESC";
+    
+      private static final String SELECT_OTHER_CONTRIBUTORS = "SELECT DISTINCT contributor_id "
+            + "FROM CONTRIBUTION "
+            + "WHERE wish_id = ? AND contributor_id <> ?";
+    
+    public static final String TYPE_WISH_COMPLETED = "WISH_COMPLETED";
+    public static final String TYPE_FRIEND_CONTRIBUTION = "FRIEND_CONTRIBUTION";
+    public static final String TYPE_CONTRIBUTION_COMPLETED = "CONTRIBUTION_COMPLETED";
+    
+    private static final String INSERT_PURCHASE = "INSERT INTO PURCHASE (wish_id) VALUES (?)";
+
+    private static final String MARK_WISH_FULFILLED = "UPDATE WISH SET status = 'FULFILLED' WHERE wish_id = ?";
+
+    private final NotificationDAO notificationDAO = new NotificationDAO();
+    private final Consumer<List<Notification>> notificationPublisher;
+    
+    public ContributionDAO() {
+        this(NotificationPusher::push);
+    }
+    public ContributionDAO(Consumer<List<Notification>> notificationPublisher) {
+        this.notificationPublisher = notificationPublisher;
+    }
+    
 
     public int getWishOwnerId(int wishId) throws SQLException {
 
@@ -92,6 +118,7 @@ public class ContributionDAO {
             throw new IllegalArgumentException(
                     "Invalid contributor or wish ID.");
         }
+        List<Notification> notifications;
 
         synchronized (CONTRIBUTION_LOCK) {
 
@@ -105,6 +132,7 @@ public class ContributionDAO {
                     // 1. Get wish information
                     BigDecimal itemPrice;
                     int ownerId;
+                    String itemName;
 
                     try (PreparedStatement ps = con.prepareStatement(SELECT_WISH_INFO)) {
 
@@ -119,6 +147,7 @@ public class ContributionDAO {
 
                             itemPrice = rs.getBigDecimal("price");
                             ownerId = rs.getInt("owner_id");
+                            itemName = rs.getString("item_name");
                         }
                     }
 
@@ -166,11 +195,24 @@ public class ContributionDAO {
                                     "Failed to add contribution.");
                         }
                     }
+                    
+                    // 8. Close the wish when it is fully funded
+                    BigDecimal remainingAfter = remainingAmount.subtract(amount);
+                    boolean isCompleted = remainingAfter.signum() == 0;
+                    if (isCompleted) {
+                        executeForWish(con, INSERT_PURCHASE, wishId);
+                        executeForWish(con, MARK_WISH_FULFILLED, wishId);
+                    }
+                    
+                    // 9. Save the notifications in the same transaction
+                    notifications = createContributionNotifications(
+                            con, wishId, ownerId, contributorId,
+                            itemName, amount, remainingAfter, isCompleted);
 
-                    // 8. Commit transaction
+                    // 10. Commit transaction
                     con.commit();
 
-                    return true;
+                    
 
                 } catch (SQLException | RuntimeException ex) {
 
@@ -182,6 +224,16 @@ public class ContributionDAO {
                     con.setAutoCommit(previousAutoCommit);
                 }
             }
+        }
+        // Push only after the commit, so users never hear about rolled back data
+        notificationPublisher.accept(notifications);
+        return true;
+    }
+    
+    private void executeForWish(Connection con, String sql, int wishId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, wishId);
+            ps.executeUpdate();
         }
     }
 
@@ -337,4 +389,60 @@ public class ContributionDAO {
 
         return contribution;
     }
+    
+   
+     private List<Notification> createContributionNotifications(
+            Connection con,
+            int wishId,
+            int ownerId,
+            int currentContributorId,
+            String itemName,
+            BigDecimal amount,
+            BigDecimal remainingAfter,
+            boolean isCompleted) throws SQLException {
+
+        List<Notification> created = new ArrayList<>();
+
+        // Scenario 1: Notify the wish owner when contribution reaches 100%
+        if (isCompleted) {
+            String ownerMessage = "Your wish \"" + itemName + "\" is now complete!";
+            created.add(notificationDAO.insertNotification(
+                    con, ownerId, wishId, TYPE_WISH_COMPLETED, ownerMessage));
+        }
+
+        // Scenario 2: Notify all other contributors following this wish
+        List<Integer> otherContributors = getOtherContributorIds(con, wishId, currentContributorId);
+        if (!otherContributors.isEmpty()) {
+            String contributorType = isCompleted
+                    ? TYPE_CONTRIBUTION_COMPLETED
+                    : TYPE_FRIEND_CONTRIBUTION;
+
+            String contributorMessage = isCompleted
+                    ? "A friend contributed " + amount + " EGP and completed \"" + itemName + "\"!"
+                    : "A friend contributed " + amount + " EGP to \"" + itemName
+                            + "\". Remaining: " + remainingAfter + " EGP.";
+
+            created.addAll(notificationDAO.insertNotifications(
+                    con, otherContributors, wishId, contributorType, contributorMessage));
+        }
+        return created;
+    }
+    private List<Integer> getOtherContributorIds(
+            Connection con,
+            int wishId,
+            int excludedContributorId) throws SQLException {
+
+        List<Integer> contributorIds = new ArrayList<>();
+        try (PreparedStatement ps = con.prepareStatement(SELECT_OTHER_CONTRIBUTORS)) {
+            ps.setInt(1, wishId);
+            ps.setInt(2, excludedContributorId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    contributorIds.add(rs.getInt("contributor_id"));
+                }
+            }
+        }
+        return contributorIds;
+    }
+    
 }
