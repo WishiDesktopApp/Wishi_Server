@@ -23,6 +23,15 @@ public class ChatDAO {
 
     public static final String ROOM_DIRECT = "DIRECT";
     public static final String ROOM_WISH_GROUP = "WISH_GROUP";
+    // Secret wish chat stays hidden and locked until more than 2 distinct contributors chip in.
+    private static final int MIN_SECRET_CHAT_CONTRIBUTORS = 3;
+    private static final String ELIGIBLE_WISH_ROOM_SQL
+            = "(r.wish_id IS NULL OR ("
+            + "wl.user_id <> ? "
+            + "AND (SELECT COUNT(DISTINCT co.contributor_id) "
+            + "     FROM CONTRIBUTION co "
+            + "     WHERE co.wish_id = r.wish_id AND co.contributor_id <> wl.user_id) >= ?"
+            + "))";
 
     private static final Object MESSAGE_INSERT_LOCK = new Object();
     private static volatile boolean schemaChecked = false;
@@ -78,6 +87,10 @@ public class ChatDAO {
             if (!hasContribution(con, wishId, userId)) {
                 throw new IllegalStateException("You must contribute to this wish before joining its secret chat.");
             }
+            if (getDistinctContributorCount(con, wishId, ownerId) < MIN_SECRET_CHAT_CONTRIBUTORS) {
+                throw new IllegalStateException(
+                        "Secret chat unlocks only when more than 2 different users contribute to this wish.");
+            }
 
             con.setAutoCommit(false);
             try {
@@ -122,12 +135,13 @@ public class ChatDAO {
                     + "LEFT JOIN WISH w ON w.wish_id = r.wish_id "
                     + "LEFT JOIN WISH_LIST wl ON wl.wish_list_id = w.wish_list_id "
                     + "WHERE cp.user_id = ? "
-                    + "AND (r.wish_id IS NULL OR wl.user_id <> ?) "
+                    + "AND " + ELIGIBLE_WISH_ROOM_SQL + " "
                     + "ORDER BY last_activity DESC";
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setInt(1, userId);
                 ps.setInt(2, userId);
+                ps.setInt(3, MIN_SECRET_CHAT_CONTRIBUTORS);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         ChatRoomSummary summary = buildRoomSummary(con, rs.getInt("room_id"), userId);
@@ -152,7 +166,7 @@ public class ChatDAO {
                     + "LEFT JOIN WISH w ON w.wish_id = r.wish_id "
                     + "LEFT JOIN WISH_LIST wl ON wl.wish_list_id = w.wish_list_id "
                     + "WHERE cp.user_id = ? "
-                    + "AND (r.wish_id IS NULL OR wl.user_id <> ?) "
+                    + "AND " + ELIGIBLE_WISH_ROOM_SQL + " "
                     + "AND EXISTS ("
                     + "    SELECT 1 FROM MESSAGE m "
                     + "    WHERE m.room_id = cp.room_id "
@@ -163,6 +177,7 @@ public class ChatDAO {
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setInt(1, userId);
                 ps.setInt(2, userId);
+                ps.setInt(3, MIN_SECRET_CHAT_CONTRIBUTORS);
                 try (ResultSet rs = ps.executeQuery()) {
                     return rs.next() ? rs.getInt(1) : 0;
                 }
@@ -255,9 +270,15 @@ public class ChatDAO {
                     + "LEFT JOIN WISH w ON w.wish_id = r.wish_id "
                     + "LEFT JOIN WISH_LIST wl ON wl.wish_list_id = w.wish_list_id "
                     + "WHERE cp.room_id = ? "
-                    + "AND (r.wish_id IS NULL OR wl.user_id <> cp.user_id)";
+                    + "AND (r.wish_id IS NULL OR ("
+                    + "    wl.user_id <> cp.user_id "
+                    + "    AND (SELECT COUNT(DISTINCT co.contributor_id) "
+                    + "         FROM CONTRIBUTION co "
+                    + "         WHERE co.wish_id = r.wish_id AND co.contributor_id <> wl.user_id) >= ?"
+                    + "))";
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setInt(1, roomId);
+                ps.setInt(2, MIN_SECRET_CHAT_CONTRIBUTORS);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         userIds.add(rs.getInt("user_id"));
@@ -282,11 +303,15 @@ public class ChatDAO {
                     + "JOIN ITEM i ON i.item_id = w.item_id "
                     + "LEFT JOIN CHAT_ROOM r ON r.wish_id = w.wish_id "
                     + "WHERE co.contributor_id = ? AND wl.user_id <> ? "
+                    + "AND (SELECT COUNT(DISTINCT co2.contributor_id) "
+                    + "     FROM CONTRIBUTION co2 "
+                    + "     WHERE co2.wish_id = w.wish_id AND co2.contributor_id <> wl.user_id) >= ? "
                     + "ORDER BY owner.name, i.name";
 
             try (PreparedStatement ps = con.prepareStatement(sql)) {
                 ps.setInt(1, userId);
                 ps.setInt(2, userId);
+                ps.setInt(3, MIN_SECRET_CHAT_CONTRIBUTORS);
                 try (ResultSet rs = ps.executeQuery()) {
                     while (rs.next()) {
                         int existingRoomId = rs.getObject("room_id") != null ? rs.getInt("room_id") : 0;
@@ -416,6 +441,17 @@ public class ChatDAO {
         }
     }
 
+    private int getDistinctContributorCount(Connection con, int wishId, int ownerId) throws SQLException {
+        String sql = "SELECT COUNT(DISTINCT contributor_id) FROM CONTRIBUTION WHERE wish_id = ? AND contributor_id <> ?";
+        try (PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, wishId);
+            ps.setInt(2, ownerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        }
+    }
+
     private boolean hasContribution(Connection con, int wishId, int userId) throws SQLException {
         String sql = "SELECT 1 FROM CONTRIBUTION WHERE wish_id = ? AND contributor_id = ?";
         try (PreparedStatement ps = con.prepareStatement(sql)) {
@@ -454,6 +490,9 @@ public class ChatDAO {
                 + "JOIN WISH_LIST wl ON wl.wish_list_id = w.wish_list_id "
                 + "WHERE r.room_type = ? "
                 + "AND wl.user_id <> ? "
+                + "AND (SELECT COUNT(DISTINCT co2.contributor_id) "
+                + "     FROM CONTRIBUTION co2 "
+                + "     WHERE co2.wish_id = r.wish_id AND co2.contributor_id <> wl.user_id) >= ? "
                 + "AND NOT EXISTS ("
                 + "    SELECT 1 FROM CHAT_PARTICIPANT cp "
                 + "    WHERE cp.room_id = r.room_id AND cp.user_id = ?"
@@ -462,7 +501,8 @@ public class ChatDAO {
             ps.setInt(1, userId);
             ps.setString(2, ROOM_WISH_GROUP);
             ps.setInt(3, userId);
-            ps.setInt(4, userId);
+            ps.setInt(4, MIN_SECRET_CHAT_CONTRIBUTORS);
+            ps.setInt(5, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     missingRoomIds.add(rs.getInt("room_id"));
@@ -498,6 +538,11 @@ public class ChatDAO {
             Integer ownerId = getWishOwnerId(con, wishId);
             if (ownerId != null && ownerId == userId) {
                 throw new IllegalStateException("The wish owner cannot access this secret chat.");
+            }
+            int effectiveOwnerId = ownerId != null ? ownerId : -1;
+            if (getDistinctContributorCount(con, wishId, effectiveOwnerId) < MIN_SECRET_CHAT_CONTRIBUTORS) {
+                throw new IllegalStateException(
+                        "Secret chat unlocks only when more than 2 different users contribute to this wish.");
             }
             if (enforceActiveRelation && !hasContribution(con, wishId, userId)) {
                 throw new IllegalStateException("Only contributors can send messages in this secret chat.");
