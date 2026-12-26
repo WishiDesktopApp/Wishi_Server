@@ -6,6 +6,7 @@ import com.mycompany.wishiserver.handler.ChatActionHandler;
 import com.mycompany.wishiserver.handler.ContributionActionHandler;
 import com.mycompany.wishiserver.handler.FriendActionHandler;
 import com.mycompany.wishiserver.handler.LoginActionHandler;
+import com.mycompany.wishiserver.handler.NotificationActionHandler;
 import com.mycompany.wishiserver.handler.WishActionHandler;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
@@ -23,6 +24,7 @@ public class RequestHandler {
     private final CatalogActionHandler catalogHandler;
     private final ChatActionHandler chatHandler;
     private final ContributionActionHandler contributionActionHandler;
+    private final NotificationActionHandler notificationHandler = new NotificationActionHandler();
 
     public RequestHandler() {
         this(
@@ -133,11 +135,15 @@ public class RequestHandler {
                         userId -> contributionActionHandler.addContribution(
                                 request,
                                 userId));
-            case Actions.GET_WISH_CONTRIBUTIONS:
-                return forLoggedInUser(
-                        userId -> contributionActionHandler.getWishContributions(
-                                request,
-                                userId));
+
+            case Actions.GET_NOTIFICATIONS:
+                return forLoggedInUser(notificationHandler::getNotifications);
+            case Actions.GET_UNREAD_NOTIFICATION_COUNT:
+                return forLoggedInUser(notificationHandler::getUnreadCount);
+            case Actions.MARK_NOTIFICATION_READ:
+                return forLoggedInUser(userId -> notificationHandler.markAsRead(userId, request));
+            case Actions.MARK_ALL_NOTIFICATIONS_READ:
+                return forLoggedInUser(notificationHandler::markAllAsRead);
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }
