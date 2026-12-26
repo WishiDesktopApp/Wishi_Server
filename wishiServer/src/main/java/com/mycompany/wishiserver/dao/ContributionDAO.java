@@ -30,8 +30,8 @@ public class ContributionDAO {
     private static final String INSERT_CONTRIBUTION = "INSERT INTO CONTRIBUTION "
             + "(amount, contributor_id, wish_id) "
             + "VALUES (?, ?, ?)";
-
-    private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.price, wl.user_id AS owner_id "
+    //private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.price, wl.user_id AS owner_id "
+    private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.price, i.name AS item_name, wl.user_id AS owner_id "
             + "FROM WISH w "
             + "JOIN WISH_LIST wl ON w.wish_list_id = wl.wish_list_id "
             + "JOIN ITEM i ON w.item_id = i.item_id "
