@@ -105,7 +105,19 @@ class ClientHandler extends Thread {
         }
     }
 
-    void cleanup() {
+    private void closeSocket() {
+        try {
+            if (clientSocket != null && !clientSocket.isClosed()) {
+                clientSocket.close();
+            }
+        } catch (IOException ex) {
+            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+        }
+    }
+
+    synchronized void cleanup() {
+        // Close socket first so in.readLine() unblocks without deadlocking on BufferedReader's lock.
+        closeSocket();
         unregisterPush();
         loginHandler.logout();
         if (clientsVector.remove(this)) {
@@ -114,22 +126,17 @@ class ClientHandler extends Thread {
                 onClientsChanged.run();
             }
         }
-        try {
-            if (in != null) {
-                in.close();
-            }
-        } catch (IOException ex) {
-            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
-        }
         if (out != null) {
             out.close();
+            out = null;
         }
-        try {
-            if (clientSocket != null && !clientSocket.isClosed()) {
-                clientSocket.close();
+        if (Thread.currentThread() == this && in != null) {
+            try {
+                in.close();
+            } catch (IOException ex) {
+                System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
             }
-        } catch (IOException ex) {
-            System.getLogger(ClientHandler.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            in = null;
         }
     }
 }

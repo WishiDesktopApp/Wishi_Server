@@ -1,6 +1,7 @@
 package com.mycompany.wishiserver.network;
 
 import com.mycompany.wishiserver.Utils.ServerLogger;
+import com.mycompany.wishiserver.service.UserService;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -73,6 +74,7 @@ public class Server extends Thread {
             serverSocket = new ServerSocket();
             serverSocket.setReuseAddress(true);
             serverSocket.bind(new InetSocketAddress(PORT));
+            new UserService().setAllOffline();
             ServerLogger.log("SERVER", "Server started on port " + PORT + ".");
             notifyStateChanged();
 
@@ -112,6 +114,7 @@ public class Server extends Thread {
                 client.cleanup();
             }
         }
+        new UserService().setAllOffline();
         ServerLogger.log("SERVER", "Server stopped gracefully.");
         notifyStateChanged();
     }

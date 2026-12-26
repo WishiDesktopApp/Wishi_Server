@@ -35,6 +35,8 @@ public class UserDAO {
             = "INSERT INTO WISH_LIST (name, description, user_id) VALUES (?, ?, ?)";
     private static final String UPDATE_STATUS_QUERY
             = "UPDATE USERS SET status = ? WHERE user_id = ?";
+    private static final String UPDATE_ALL_OFFLINE_QUERY
+            = "UPDATE USERS SET status = ? WHERE status <> ?";
     
     private static final String USER_WISH_LIST_IDS
             = "(SELECT wish_list_id FROM WISH_LIST WHERE user_id = ?)";
@@ -154,6 +156,15 @@ public class UserDAO {
     public void updateUserStatus(int userId, int status) throws SQLException {
         try (Connection con = DBConnection.getConnection()) {
             updateUserStatus(con, userId, status);
+        }
+    }
+
+    public void setAllOffline() throws SQLException {
+        try (Connection con = DBConnection.getConnection();
+                PreparedStatement ps = con.prepareStatement(UPDATE_ALL_OFFLINE_QUERY)) {
+            ps.setInt(1, User.STATUS_OFFLINE);
+            ps.setInt(2, User.STATUS_OFFLINE);
+            ps.executeUpdate();
         }
     }
 
