@@ -144,6 +144,11 @@ public class RequestHandler {
                 return forLoggedInUser(userId -> notificationHandler.markAsRead(userId, request));
             case Actions.MARK_ALL_NOTIFICATIONS_READ:
                 return forLoggedInUser(notificationHandler::markAllAsRead);
+            case Actions.GET_WISH_CONTRIBUTIONS:
+                return forLoggedInUser(
+                        userId -> contributionActionHandler.getWishContributions(
+                                request,
+                                userId));
             default:
                 return new Response(false, "Unknown action: " + action, null);
         }
