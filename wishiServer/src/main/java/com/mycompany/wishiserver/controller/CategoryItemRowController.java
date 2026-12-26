@@ -8,11 +8,11 @@ import com.mycompany.wishiserver.Utils.DialogUtils;
 import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.dao.ItemDAO;
 import com.mycompany.wishiserver.model.Item;
+import java.io.ByteArrayInputStream;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.ResourceBundle;
-import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -46,7 +46,6 @@ public class CategoryItemRowController implements Initializable {
     @FXML
     private Button deleteItemButton;
 
-    private boolean imageErrorShown = false;
     private Item currentItem;
     private Map<Integer, String> categoryNames;
     private Runnable onItemUpdated;
@@ -73,19 +72,9 @@ public class CategoryItemRowController implements Initializable {
         itemPriceLabel.setText(item.getPrice() + " EGP");
 
         itemIconView.setImage(null);
-        String url = item.getImageUrl();
-        if (url != null && !url.isBlank()) {
-            try {
-                itemIconView.setImage(new Image(url, true));
-            } catch (IllegalArgumentException ex) {
-                // if (!imageErrorShown) {
-                // imageErrorShown = true;
-                // Platform.runLater(() -> DialogUtils.showError(
-                // "Image error",
-                // "Some product images could not be displayed.",
-                //         new Exception("The image link of a product is not valid.")));
-             //}
-            }
+        byte[] imageData = item.getImageData();
+        if (imageData != null && imageData.length > 0) {
+            itemIconView.setImage(new Image(new ByteArrayInputStream(imageData)));
         }
     }
 

@@ -5,12 +5,16 @@
 package com.mycompany.wishiserver.Utils;
 
 import com.mycompany.wishiserver.model.Item;
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.util.Map;
 import java.util.Optional;
 
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.stage.FileChooser;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -68,7 +72,24 @@ public class DialogUtils {
                 currentItem.getPrice() != null ? currentItem.getPrice().toPlainString() : "");
         TextField descriptionField = new TextField(
                 currentItem.getDescription() != null ? currentItem.getDescription() : "");
-        TextField imageUrlField = new TextField(currentItem.getImageUrl() != null ? currentItem.getImageUrl() : "");
+        byte[][] imageData = {currentItem.getImageData()};
+        Label imageNameLabel = new Label(imageData[0] == null ? "No image selected" : "Current image");
+        Button chooseImageButton = new Button("Choose Image");
+        chooseImageButton.setOnAction(event -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Choose Product Image");
+            fileChooser.getExtensionFilters().add(
+                    new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg"));
+            File file = fileChooser.showOpenDialog(chooseImageButton.getScene().getWindow());
+            if (file != null) {
+                try {
+                    imageData[0] = Files.readAllBytes(file.toPath());
+                    imageNameLabel.setText(file.getName());
+                } catch (IOException ex) {
+                    showError("Image Error", "Could not read the selected image.", ex);
+                }
+            }
+        });
 
         ComboBox<Integer> categoryComboBox = new ComboBox<>();
         if (categoryNames != null && !categoryNames.isEmpty()) {
@@ -105,8 +126,9 @@ public class DialogUtils {
         grid.add(priceField, 1, 1);
         grid.add(new Label("Description:"), 0, 2);
         grid.add(descriptionField, 1, 2);
-        grid.add(new Label("Image URL:"), 0, 3);
-        grid.add(imageUrlField, 1, 3);
+        grid.add(new Label("Image:"), 0, 3);
+        grid.add(chooseImageButton, 1, 3);
+        grid.add(imageNameLabel, 2, 3);
         grid.add(new Label("Category:"), 0, 4);
         grid.add(categoryComboBox, 1, 4);
 
@@ -124,7 +146,6 @@ public class DialogUtils {
             String name = nameField.getText().trim();
             String priceText = priceField.getText().trim();
             String description = descriptionField.getText().trim();
-            String imageUrl = imageUrlField.getText().trim();
             Integer categoryId = categoryComboBox.getValue();
 
             if (name.isEmpty()) {
@@ -158,12 +179,21 @@ public class DialogUtils {
                     name,
                     price,
                     description,
-                    imageUrl,
+                    imageData[0],
                     categoryId);
         });
 
         alert.showAndWait();
         return resultHolder[0];
+    }
+
+    public static boolean confirm(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        return alert.showAndWait()
+                .filter(button -> button == ButtonType.OK)
+                .isPresent();
     }
 
 }

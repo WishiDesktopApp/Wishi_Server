@@ -15,26 +15,26 @@ public class Item {
     private String name;
     private BigDecimal price;
     private String description;
-    private String imageUrl;
+    private byte[] imageData;
     private int categoryId;
 
     public Item() {
     }
 
-    public Item(int itemId, String name, BigDecimal price, String description, String imageUrl, int categoryId) {
+    public Item(int itemId, String name, BigDecimal price, String description, byte[] imageData, int categoryId) {
         this.itemId = itemId;
         this.name = name;
         this.price = price;
         this.description = description;
-        this.imageUrl = imageUrl;
+        this.imageData = imageData;
         this.categoryId = categoryId;
     }
 
-    public Item(String name, BigDecimal price, String description, String imageUrl, int categoryId) {
+    public Item(String name, BigDecimal price, String description, byte[] imageData, int categoryId) {
         this.name = name;
         this.price = price;
         this.description = description;
-        this.imageUrl = imageUrl;
+        this.imageData = imageData;
         this.categoryId = categoryId;
     }
 
@@ -70,12 +70,12 @@ public class Item {
         this.description = description;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public byte[] getImageData() {
+        return imageData;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setImageData(byte[] imageData) {
+        this.imageData = imageData;
     }
 
     public int getCategoryId() {

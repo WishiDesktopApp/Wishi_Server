@@ -4,6 +4,7 @@
  */
 package com.mycompany.wishiserver.service;
 
+import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.dao.UserDAO;
 import com.mycompany.wishiserver.model.User;
 import java.sql.SQLException;
@@ -35,9 +36,9 @@ public class UserService {
     /**
      
      * The returned future completes with the users, or fails with the SQLException.
-     * (run it background)
+     * 
      */
-    public CompletableFuture<List<User>> loadUsersAsync() {
+    public CompletableFuture<List<User>> loadUsersAsync() { // (run it background)
         return CompletableFuture.supplyAsync(() -> {
             try {
                 return loadUsers();
@@ -45,6 +46,46 @@ public class UserService {
                 throw new CompletionException(ex);
             }
         }, DB_EXECUTOR);
+    }
+    
+    public boolean deleteUser(int userId) throws SQLException {
+        return userDAO.deleteUser(userId);
+    }
+
+    
+    public CompletableFuture<Boolean> deleteUserAsync(int userId) { // (run it background)
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return deleteUser(userId);
+            } catch (SQLException ex) {
+                throw new CompletionException(ex);
+            }
+        }, DB_EXECUTOR);
+    }
+
+    public User login(String name, String password) throws SQLException {
+        return userDAO.login(name, password);
+    }
+
+    public User register(User newUser) throws SQLException {
+        return userDAO.register(newUser);
+    }
+
+    public void setOffline(int userId) {
+        try {
+            userDAO.updateUserStatus(userId, User.STATUS_OFFLINE);
+            ServerLogger.log("DB", "User #" + userId + " set offline.");
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to set user #" + userId + " offline: " + ex.getMessage());
+        }
+    }
+
+    public void setAllOffline() {
+        try {
+            userDAO.setAllOffline();
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Failed to reset users offline: " + ex.getMessage());
+        }
     }
     
 }

@@ -18,11 +18,11 @@ import javafx.scene.control.ListCell;
  * @author mohme
  */
 public class ItemListCell extends ListCell<Item> {
-    
+
     private final Map<Integer, String> categoryNames;
     private final Runnable onItemUpdated;
-    private  Node root;
-    private  CategoryItemRowController rowController;
+    private Node root;
+    private CategoryItemRowController rowController;
 
     public ItemListCell(Map<Integer, String> categoryNames, Runnable onItemUpdated) {
         this.categoryNames = categoryNames;
@@ -42,13 +42,19 @@ public class ItemListCell extends ListCell<Item> {
     @Override
     protected void updateItem(Item item, boolean empty) {
         super.updateItem(item, empty);
+        getStyleClass().remove("catalog-row-divider");
         if (empty || item == null) {
             setGraphic(null);
         } else {
             rowController.setData(item, categoryNames, onItemUpdated);
             rowController.setDetailsVisible(isSelected());
             setGraphic(root);
+            boolean hasNextItem = getListView() != null
+                    && getIndex() < getListView().getItems().size() - 1;
+            if (hasNextItem) {
+                getStyleClass().add("catalog-row-divider");
+            }
         }
     }
-    
+
 }

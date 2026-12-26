@@ -8,8 +8,6 @@ package com.mycompany.wishiserver.controller;
  *
  * @author mohme
  */
- 
-
 import com.mycompany.wishiserver.Utils.DialogUtils;
 import com.mycompany.wishiserver.model.User;
 import java.io.IOException;
@@ -23,20 +21,18 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 
+public class DeleteUserCell extends TableCell<User, Void> {
 
-
-public class DropSessionCell extends TableCell<User, Void> {
-    
-    private final Consumer<User> onDropSession;
+    private final Consumer<User> onDeleteUser;
     private Node root;
     @FXML
-    private Button dropSessionButton;
+    private Button deleteUserButton;
 
-    public DropSessionCell(Consumer<User> onDropSession) {
-        this.onDropSession = onDropSession;
+    public DeleteUserCell(Consumer<User> onDropSession) {
+        this.onDeleteUser = onDropSession;
         try {
             FXMLLoader loader = new FXMLLoader(
-                    DropSessionCell.class.getResource("/com/mycompany/wishiserver/view/drop-session-cell.fxml"));
+                    DeleteUserCell.class.getResource("/com/mycompany/wishiserver/view/delete_user_cell.fxml"));
             loader.setController(this);   // the cell itself handles the button's onAction
             root = loader.load();
         } catch (IOException ex) {
@@ -55,8 +51,12 @@ public class DropSessionCell extends TableCell<User, Void> {
     }
 
     @FXML
-    private void handleDropSession() {
-        
+    private void handleDeleteUser() {
+        User user = getTableRow() == null ? null : getTableRow().getItem();
+        if (user != null) {
+            onDeleteUser.accept(user);   // calls ClientsStatusController.deleteUser
+        }
+
     }
-    
+
 }

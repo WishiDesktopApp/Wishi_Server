@@ -1,5 +1,6 @@
 package com.mycompany.wishiserver;
 
+import com.mycompany.wishiserver.network.Server;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -20,6 +21,11 @@ public class App extends Application {
         scene = new Scene(loadFXML("clients-status"), 640, 480);
         stage.setScene(scene);
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        Server.stopRunningServer();
     }
 
     public static void setRoot(String fxml) throws IOException {
