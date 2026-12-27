@@ -24,10 +24,10 @@ import java.util.List;
 public class NotificationDAO {
     
      private static final String INSERT_NOTIFICATION = "INSERT INTO NOTIFICATION "
-            + "(type, message, video_url, is_read, user_id, wish_id) "
+            + "(type, message, is_read, user_id, wish_id) "
             + "VALUES (?, ?, ?, ?, ?, ?)";
 
-         private static final String SELECT_BY_USER = "SELECT notification_id, type, message, video_url, "
+         private static final String SELECT_BY_USER = "SELECT notification_id, type, message,"
             + "is_read, created_at, user_id, wish_id "
             + "FROM NOTIFICATION "
             + "WHERE user_id = ? "
@@ -94,7 +94,6 @@ public class NotificationDAO {
         notification.setNotificationId(rs.getInt("notification_id"));
         notification.setType(rs.getString("type"));
         notification.setMessage(rs.getString("message"));
-        notification.setVideoUrl(rs.getString("video_url"));
         notification.setIsRead(rs.getInt("is_read") == 1);
 
         Timestamp createdAt = rs.getTimestamp("created_at");
@@ -135,7 +134,7 @@ public class NotificationDAO {
                 if (!keys.next()) {
                     throw new SQLException("Failed to save notification.");
                 }
-                return new Notification(keys.getInt(1), type, message, null,
+                return new Notification(keys.getInt(1), type, message,
                         false, LocalDateTime.now(), userId, wishId);
             }
         }

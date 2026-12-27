@@ -13,15 +13,15 @@ import java.time.LocalDateTime;
 public class Purchase {
     private int wishId;
     private LocalDateTime completedAt;
-    private String videoUrl;
+    
 
     public Purchase() {
     }
 
-    public Purchase(int wishId, LocalDateTime completedAt, String videoUrl) {
+    public Purchase(int wishId, LocalDateTime completedAt) {
         this.wishId = wishId;
         this.completedAt = completedAt;
-        this.videoUrl = videoUrl;
+        
     }
 
     public int getWishId() {
@@ -40,12 +40,5 @@ public class Purchase {
         this.completedAt = completedAt;
     }
 
-    public String getVideoUrl() {
-        return videoUrl;
-    }
-
-    public void setVideoUrl(String videoUrl) {
-        this.videoUrl = videoUrl;
-    }
-    
+   
 }
