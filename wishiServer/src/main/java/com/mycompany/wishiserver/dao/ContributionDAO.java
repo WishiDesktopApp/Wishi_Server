@@ -26,19 +26,17 @@ public class ContributionDAO {
     // ==========================================
     // SQL QUERIES
     // ==========================================
-
     private static final String INSERT_CONTRIBUTION = "INSERT INTO CONTRIBUTION "
             + "(amount, contributor_id, wish_id) "
             + "VALUES (?, ?, ?)";
-    
 
     private static final String SELECT_WISH_INFO = "SELECT w.wish_id, i.name AS item_name, i.price, "
-        + "wl.user_id AS owner_id, u.name AS owner_name "
-        + "FROM WISH w "
-        + "JOIN WISH_LIST wl ON w.wish_list_id = wl.wish_list_id "
-        + "JOIN USERS u ON wl.user_id = u.user_id "
-        + "JOIN ITEM i ON w.item_id = i.item_id "
-        + "WHERE w.wish_id = ?";
+            + "wl.user_id AS owner_id, u.name AS owner_name "
+            + "FROM WISH w "
+            + "JOIN WISH_LIST wl ON w.wish_list_id = wl.wish_list_id "
+            + "JOIN USERS u ON wl.user_id = u.user_id "
+            + "JOIN ITEM i ON w.item_id = i.item_id "
+            + "WHERE w.wish_id = ?";
 
     private static final String SELECT_TOTAL_CONTRIBUTIONS = "SELECT COALESCE(SUM(amount), 0) AS total "
             + "FROM CONTRIBUTION "
@@ -59,29 +57,29 @@ public class ContributionDAO {
             + "FROM CONTRIBUTION "
             + "WHERE contributor_id = ? "
             + "ORDER BY contributed_at DESC";
-    
-      private static final String SELECT_OTHER_CONTRIBUTORS = "SELECT DISTINCT contributor_id "
+
+    private static final String SELECT_OTHER_CONTRIBUTORS = "SELECT DISTINCT contributor_id "
             + "FROM CONTRIBUTION "
             + "WHERE wish_id = ? AND contributor_id <> ?";
-    
+
     public static final String TYPE_WISH_COMPLETED = "WISH_COMPLETED";
     public static final String TYPE_FRIEND_CONTRIBUTION = "FRIEND_CONTRIBUTION";
     public static final String TYPE_CONTRIBUTION_COMPLETED = "CONTRIBUTION_COMPLETED";
-    
+
     private static final String INSERT_PURCHASE = "INSERT INTO PURCHASE (wish_id) VALUES (?)";
 
     private static final String MARK_WISH_FULFILLED = "UPDATE WISH SET status = 'FULFILLED' WHERE wish_id = ?";
 
     private final NotificationDAO notificationDAO = new NotificationDAO();
     private final Consumer<List<Notification>> notificationPublisher;
-    
+
     public ContributionDAO() {
         this(NotificationPusher::push);
     }
+
     public ContributionDAO(Consumer<List<Notification>> notificationPublisher) {
         this.notificationPublisher = notificationPublisher;
     }
-    
 
     public int getWishOwnerId(int wishId) throws SQLException {
 
@@ -91,8 +89,7 @@ public class ContributionDAO {
                 + "ON w.wish_list_id = wl.wish_list_id "
                 + "WHERE w.wish_id = ?";
 
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(sql)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, wishId);
 
@@ -183,7 +180,7 @@ public class ContributionDAO {
                     if (amount.compareTo(remainingAmount) > 0) {
                         throw new IllegalArgumentException(
                                 "Contribution exceeds the remaining amount. "
-                                        + "Remaining amount: " + remainingAmount);
+                                + "Remaining amount: " + remainingAmount);
                     }
 
                     // 7. Insert contribution
@@ -200,7 +197,7 @@ public class ContributionDAO {
                                     "Failed to add contribution.");
                         }
                     }
-                    
+
                     // 8. Close the wish when it is fully funded
                     BigDecimal remainingAfter = remainingAmount.subtract(amount);
                     boolean isCompleted = remainingAfter.signum() == 0;
@@ -208,16 +205,14 @@ public class ContributionDAO {
                         executeForWish(con, INSERT_PURCHASE, wishId);
                         executeForWish(con, MARK_WISH_FULFILLED, wishId);
                     }
-                    
+
                     // 9. Save the notifications in the same transaction
                     notifications = createContributionNotifications(
-                            con, wishId, ownerId, ownerName , contributorId,
+                            con, wishId, ownerId, ownerName, contributorId,
                             itemName, amount, remainingAfter, isCompleted);
 
                     // 10. Commit transaction
                     con.commit();
-
-                    
 
                 } catch (SQLException | RuntimeException ex) {
 
@@ -234,7 +229,7 @@ public class ContributionDAO {
         notificationPublisher.accept(notifications);
         return true;
     }
-    
+
     private void executeForWish(Connection con, String sql, int wishId) throws SQLException {
         try (PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, wishId);
@@ -328,8 +323,7 @@ public class ContributionDAO {
 
         List<Contribution> contributions = new ArrayList<>();
 
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(SELECT_CONTRIBUTIONS_BY_WISH)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_CONTRIBUTIONS_BY_WISH)) {
 
             ps.setInt(1, wishId);
 
@@ -352,8 +346,7 @@ public class ContributionDAO {
 
         List<Contribution> contributions = new ArrayList<>();
 
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(SELECT_CONTRIBUTIONS_BY_USER)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_CONTRIBUTIONS_BY_USER)) {
 
             ps.setInt(1, userId);
 
@@ -394,9 +387,8 @@ public class ContributionDAO {
 
         return contribution;
     }
-    
-   
-     private List<Notification> createContributionNotifications(
+
+    private List<Notification> createContributionNotifications(
             Connection con,
             int wishId,
             int ownerId,
@@ -408,7 +400,7 @@ public class ContributionDAO {
             boolean isCompleted) throws SQLException {
 
         List<Notification> created = new ArrayList<>();
-       String wish = "**" + ownerName + "**'s wish \"" + itemName + "\"";
+        String wish = "**" + ownerName + "**'s wish \"" + itemName + "\"";
 
         // Scenario 1: Notify the wish owner when contribution reaches 100%
         if (isCompleted) {
@@ -425,15 +417,16 @@ public class ContributionDAO {
                     : TYPE_FRIEND_CONTRIBUTION;
 
             String contributorMessage = isCompleted
-                    ?  wish + "A friend contributed " + amount + " EGP and completed \"" + itemName + "\"!"
-                    : wish + "A friend contributed " + amount + " EGP to \"" + itemName
-                            + "\". Remaining: " + remainingAfter + " EGP.";
+                    ? "A friend contributed " + amount + " EGP and completed " + wish + "!"
+                    : "A friend contributed " + amount + " EGP to " + wish
+                    + ". Remaining: " + remainingAfter + " EGP.";
 
             created.addAll(notificationDAO.insertNotifications(
                     con, otherContributors, wishId, contributorType, contributorMessage));
         }
         return created;
     }
+
     private List<Integer> getOtherContributorIds(
             Connection con,
             int wishId,
@@ -451,5 +444,5 @@ public class ContributionDAO {
         }
         return contributorIds;
     }
-    
+
 }
