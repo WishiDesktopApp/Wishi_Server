@@ -59,7 +59,7 @@ Wishi_Server/
 | **Wishes** | `WishActionHandler` | `WishService` | `WishDAO` | `GET_MY_WISH`, `ADD_WISH`, `REMOVE_WISH`, `GET_FRIEND_WISHES`, `GET_FRIEND_WISH` |
 | **Catalog** | `CatalogActionHandler` | `ProductService`, `CategoryService` | `ItemDAO`, `CategoryDAO` | `GET_CATALOG` |
 | **Friends** | `FriendActionHandler` | `FriendService` | `FriendshipDAO` | `SEARCH_USERS`, `SEND_FRIEND_REQUEST`, `GET_RECEIVED_REQUESTS`, `GET_SENT_REQUESTS`, `UPDATE_REQUEST_STATUS`, `ACCEPT_FRIEND_REQUEST`, `DECLINE_FRIEND_REQUEST`, `GET_FRIENDS`, `CHECK_EXISTING_REQUEST`, `REMOVE_FRIEND` |
-| **Contributions** | `ContributionActionHandler` | `ContributionService` | `ContributionDAO` | `ADD_CONTRIBUTION`, `GET_WISH_CONTRIBUTIONS` |
+| **Contributions** | `ContributionActionHandler` | `ContributionService` | `ContributionDAO` | `ADD_CONTRIBUTION`, `GET_WISH_CONTRIBUTIONS` (creates `PURCHASE` row & owner/contributor notifications on fulfillment) |
 | **Chats** | `ChatActionHandler` | `ChatService` | `ChatDAO` | `GET_MY_CHAT_ROOMS`, `OPEN_DIRECT_CHAT`, `OPEN_WISH_CHAT`, `GET_CHAT_MESSAGES`, `SEND_CHAT_MESSAGE`, `MARK_CHAT_READ`, `GET_UNREAD_CHAT_COUNT`, `GET_CHAT_TARGETS` |
 | **Notifications** | `NotificationActionHandler` | `NotificationService` | `NotificationDAO` | `GET_NOTIFICATIONS`, `GET_UNREAD_NOTIFICATION_COUNT`, `MARK_NOTIFICATION_READ`, `MARK_ALL_NOTIFICATIONS_READ` |
 
@@ -97,7 +97,7 @@ Wishi_Server/
 | `WISH` | `WISH_ID`, `STATUS`, `ADDED_AT`, `WISH_LIST_ID`, `ITEM_ID` | PK `WISH_ID` (identity); FKs to `WISH_LIST`, `ITEM` |
 | `CONTRIBUTION` | `CONTRIBUTION_ID`, `AMOUNT`, `CONTRIBUTED_AT`, `CONTRIBUTOR_ID`, `WISH_ID` | PK `CONTRIBUTION_ID` (identity); FKs to `USERS`, `WISH` |
 | `PURCHASE` | `WISH_ID`, `COMPLETED_AT` | PK & FK `WISH_ID -> WISH(WISH_ID)` |
-| `NOTIFICATION` | `NOTIFICATION_ID`, `TYPE`, `MESSAGE`, `VIDEO_URL`, `IS_READ`, `CREATED_AT`, `USER_ID`, `WISH_ID` | PK `NOTIFICATION_ID` (identity); `IS_READ SMALLINT DEFAULT 0 NOT NULL`; FKs to `USERS`, `WISH` |
+| `NOTIFICATION` | `NOTIFICATION_ID`, `TYPE`, `MESSAGE`, `IS_READ`, `CREATED_AT`, `USER_ID`, `WISH_ID` | PK `NOTIFICATION_ID` (identity); `IS_READ SMALLINT DEFAULT 0 NOT NULL`; FKs to `USERS`, `WISH` |
 | `CHAT_ROOM` | `ROOM_ID`, `ROOM_TYPE`, `CREATED_AT`, `WISH_ID` | PK `ROOM_ID` (identity); FK `WISH_ID -> WISH(WISH_ID)` (`NULL` for `DIRECT` rooms) |
 | `CHAT_PARTICIPANT` | `ROOM_ID`, `USER_ID`, `LAST_READ_MESSAGE_ID` | Composite PK `(ROOM_ID, USER_ID)`; FKs to `CHAT_ROOM`, `USERS`; `LAST_READ_MESSAGE_ID INT DEFAULT 0 NOT NULL` |
 | `MESSAGE` | `ROOM_ID`, `MESSAGE_ID`, `CONTENT`, `SENT_AT`, `SENDER_ID` | Composite PK `(ROOM_ID, MESSAGE_ID)`; FKs to `CHAT_ROOM`, `USERS` |
