@@ -47,34 +47,55 @@ public class FriendshipDAO {
             + "ORDER BY u.name";
 
     private static final String CHECK_EXISTING_REQUEST = "SELECT 1 FROM FRIENDSHIP "
-            + "WHERE (requester_id = ? AND receiver_id = ?) "
-            + "OR (requester_id = ? AND receiver_id = ?)";
+            + "WHERE ((requester_id = ? AND receiver_id = ?) "
+            + "OR (requester_id = ? AND receiver_id = ?)) "
+            + "AND status IN ('PENDING', 'ACCEPTED')";
 
     private static final String REMOVE_FRIEND = "DELETE FROM FRIENDSHIP "
             + "WHERE status = 'ACCEPTED' "
             + "AND ((requester_id = ? AND receiver_id = ?) "
             + "OR (requester_id = ? AND receiver_id = ?))";
 
-    private static final String CHECK_ACCEPTED_FRIENDSHIP =
-            "SELECT 1 FROM FRIENDSHIP "
+    private static final String CHECK_ACCEPTED_FRIENDSHIP = "SELECT 1 FROM FRIENDSHIP "
             + "WHERE status = 'ACCEPTED' "
             + "AND ((requester_id = ? AND receiver_id = ?) "
             + "OR (requester_id = ? AND receiver_id = ?))";
 
     public boolean sendFriendRequest(int requesterId, int receiverId) throws SQLException {
+
         if (requesterId == receiverId) {
             return false;
         }
+
         if (checkExistingRequest(requesterId, receiverId)) {
             return false;
         }
 
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(INSERT_REQUEST)) {
-            ps.setInt(1, requesterId);
-            ps.setInt(2, receiverId);
-            ps.setString(3, STATUS_PENDING);
-            return ps.executeUpdate() > 0;
+        try (Connection con = DBConnection.getConnection()) {
+
+            // Check if a previous declined request exists
+            String updateSql = "UPDATE FRIENDSHIP SET status = ? "
+                    + "WHERE requester_id = ? AND receiver_id = ? "
+                    + "AND status = 'DECLINED'";
+
+            try (PreparedStatement ps = con.prepareStatement(updateSql)) {
+                ps.setString(1, STATUS_PENDING);
+                ps.setInt(2, requesterId);
+                ps.setInt(3, receiverId);
+
+                if (ps.executeUpdate() > 0) {
+                    return true;
+                }
+            }
+
+            // No previous request in this direction, insert a new one
+            try (PreparedStatement ps = con.prepareStatement(INSERT_REQUEST)) {
+                ps.setInt(1, requesterId);
+                ps.setInt(2, receiverId);
+                ps.setString(3, STATUS_PENDING);
+
+                return ps.executeUpdate() > 0;
+            }
         }
     }
 
