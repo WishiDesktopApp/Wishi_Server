@@ -12,6 +12,7 @@ public class Actions {
 
     public static final String LOGIN = "LOGIN";
     public static final String REGISTER = "REGISTER";
+    public static final String UPDATE_PROFILE = "UPDATE_PROFILE";
     public static final String GET_MY_WISH = "GET_MY_WISH";
     public static final String SEND_FRIEND_REQUEST = "SEND_FRIEND_REQUEST";
     public static final String GET_RECEIVED_REQUESTS = "GET_RECEIVED_REQUESTS";

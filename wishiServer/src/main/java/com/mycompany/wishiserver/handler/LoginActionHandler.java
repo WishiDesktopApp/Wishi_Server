@@ -8,6 +8,7 @@ import com.mycompany.wishiserver.network.Response;
 import com.mycompany.wishiserver.service.UserService;
 import jakarta.json.bind.JsonbException;
 import java.sql.SQLException;
+import java.time.LocalDate;
 
 public class LoginActionHandler {
 
@@ -96,6 +97,43 @@ public class LoginActionHandler {
             onAuthChanged.run();
         }
         return new Response(true, message, JsonUtil.toJson(user));
+    }
+
+    public Response updateProfile(int userId, Request request) {
+        User profile;
+        try {
+            profile = JsonUtil.fromJson(request == null ? null : request.getData(), User.class);
+        } catch (JsonbException ex) {
+            return new Response(false, "Invalid profile data.", null);
+        }
+
+        if (profile == null || profile.getName() == null || profile.getName().isBlank()) {
+            return new Response(false, "Display name cannot be empty.", null);
+        }
+
+        String trimmedName = profile.getName().trim();
+        if (trimmedName.length() > 100) {
+            return new Response(false, "Display name must be at most 100 characters.", null);
+        }
+
+        LocalDate birthDate = profile.getBirthDate();
+        if (birthDate != null && birthDate.isAfter(LocalDate.now())) {
+            return new Response(false, "Birth date cannot be in the future.", null);
+        }
+
+        try {
+            User updatedUser = userService.updateProfile(userId, trimmedName, birthDate);
+            if (updatedUser == null) {
+                return new Response(false, "Username already exists.", null);
+            }
+            if (onAuthChanged != null) {
+                onAuthChanged.run();
+            }
+            return new Response(true, "Profile updated successfully.", JsonUtil.toJson(updatedUser));
+        } catch (SQLException ex) {
+            ServerLogger.log("ERROR", "Update profile DB error for user #" + userId + ": " + ex.getMessage());
+            return new Response(false, "Database error while updating profile.", null);
+        }
     }
 
     public void logout() {
