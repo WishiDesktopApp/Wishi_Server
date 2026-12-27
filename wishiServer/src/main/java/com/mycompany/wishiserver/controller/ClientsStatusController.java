@@ -92,15 +92,21 @@ public class ClientsStatusController {
     }
 
     private void updateServerUI() {
-        updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel, stopServerGracefullyButton);
+        updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel,
+                headerEndpointLabel, stopServerGracefullyButton);
         activeClientsCountLabel.setText(String.valueOf(Server.getConnectedClientsCount()));
     }
 
-    static void updateServerHeaderUI(Label headerStatus, Label daemonStatus, Label endpoint, Button toggleButton) {
+    static void updateServerHeaderUI(Label headerStatus, Label daemonStatus, Label endpoint,
+            Label headerEndpoint, Button toggleButton) {
         boolean running = Server.isServerRunning();
+        String localEndpoint = Server.getLocalEndpoint();
         headerStatus.setText(running ? "SERVER RUNNING" : "SERVER STOPPED");
         daemonStatus.setText(running ? "ONLINE" : "OFFLINE");
-        endpoint.setText("Port: " + Server.PORT);
+        endpoint.setText("IP: " + localEndpoint);
+        if (headerEndpoint != null) {
+            headerEndpoint.setText(localEndpoint);
+        }
         toggleButton.setText(running ? "Stop Server Gracefully" : "Start Server");
     }
 

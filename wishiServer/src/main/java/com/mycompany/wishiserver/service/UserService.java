@@ -8,6 +8,7 @@ import com.mycompany.wishiserver.Utils.ServerLogger;
 import com.mycompany.wishiserver.dao.UserDAO;
 import com.mycompany.wishiserver.model.User;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -69,6 +70,10 @@ public class UserService {
 
     public User register(User newUser) throws SQLException {
         return userDAO.register(newUser);
+    }
+
+    public User updateProfile(int userId, String name, LocalDate birthDate) throws SQLException {
+        return userDAO.updateProfile(userId, name, birthDate);
     }
 
     public void setOffline(int userId) {

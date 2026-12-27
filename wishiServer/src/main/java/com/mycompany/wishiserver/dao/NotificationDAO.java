@@ -22,12 +22,12 @@ import java.util.List;
  * @author mohme
  */
 public class NotificationDAO {
-    
-     private static final String INSERT_NOTIFICATION = "INSERT INTO NOTIFICATION "
-            + "(type, message, video_url, is_read, user_id, wish_id) "
-            + "VALUES (?, ?, ?, ?, ?, ?)";
 
-         private static final String SELECT_BY_USER = "SELECT notification_id, type, message, video_url, "
+    private static final String INSERT_NOTIFICATION = "INSERT INTO NOTIFICATION "
+            + "(type, message, is_read, user_id, wish_id) "
+            + "VALUES (?, ?, ?, ?, ?)";
+
+    private static final String SELECT_BY_USER = "SELECT notification_id, type, message,"
             + "is_read, created_at, user_id, wish_id "
             + "FROM NOTIFICATION "
             + "WHERE user_id = ? "
@@ -47,8 +47,7 @@ public class NotificationDAO {
 
     public List<Notification> getNotificationsByUserId(int userId) throws SQLException {
         List<Notification> notifications = new ArrayList<>();
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(SELECT_BY_USER)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(SELECT_BY_USER)) {
             ps.setInt(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -60,8 +59,7 @@ public class NotificationDAO {
     }
 
     public int getUnreadCount(int userId) throws SQLException {
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(COUNT_UNREAD)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(COUNT_UNREAD)) {
             ps.setInt(1, userId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -73,8 +71,7 @@ public class NotificationDAO {
     }
 
     public boolean markAsRead(int userId, int notificationId) throws SQLException {
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(MARK_READ)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(MARK_READ)) {
             ps.setInt(1, notificationId);
             ps.setInt(2, userId);
             return ps.executeUpdate() > 0;
@@ -82,8 +79,7 @@ public class NotificationDAO {
     }
 
     public int markAllAsRead(int userId) throws SQLException {
-        try (Connection con = DBConnection.getConnection();
-                PreparedStatement ps = con.prepareStatement(MARK_ALL_READ)) {
+        try (Connection con = DBConnection.getConnection(); PreparedStatement ps = con.prepareStatement(MARK_ALL_READ)) {
             ps.setInt(1, userId);
             return ps.executeUpdate();
         }
@@ -94,7 +90,6 @@ public class NotificationDAO {
         notification.setNotificationId(rs.getInt("notification_id"));
         notification.setType(rs.getString("type"));
         notification.setMessage(rs.getString("message"));
-        notification.setVideoUrl(rs.getString("video_url"));
         notification.setIsRead(rs.getInt("is_read") == 1);
 
         Timestamp createdAt = rs.getTimestamp("created_at");
@@ -107,7 +102,10 @@ public class NotificationDAO {
         return notification;
     }
 
-    /** Saves one notification on the caller's transaction and returns it with its new id. */
+    /**
+     * Saves one notification on the caller's transaction and returns it with
+     * its new id.
+     */
     public Notification insertNotification(
             Connection con,
             int userId,
@@ -119,14 +117,13 @@ public class NotificationDAO {
                 INSERT_NOTIFICATION, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, type);
             ps.setString(2, message);
-            ps.setNull(3, Types.VARCHAR);
-            ps.setInt(4, 0); // IS_READ is a SMALLINT
-            ps.setInt(5, userId);
+            ps.setInt(3, 0); // IS_READ is a SMALLINT
+            ps.setInt(4, userId);
 
             if (wishId == null) {
-                ps.setNull(6, Types.INTEGER);
+                ps.setNull(5, Types.INTEGER);
             } else {
-                ps.setInt(6, wishId);
+                ps.setInt(5, wishId);
             }
 
             ps.executeUpdate();
@@ -135,7 +132,7 @@ public class NotificationDAO {
                 if (!keys.next()) {
                     throw new SQLException("Failed to save notification.");
                 }
-                return new Notification(keys.getInt(1), type, message, null,
+                return new Notification(keys.getInt(1), type, message,
                         false, LocalDateTime.now(), userId, wishId);
             }
         }
@@ -158,5 +155,4 @@ public class NotificationDAO {
         return created;
     }
 
-    
 }

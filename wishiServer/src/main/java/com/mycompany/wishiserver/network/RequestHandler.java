@@ -94,6 +94,9 @@ public class RequestHandler {
             case Actions.REGISTER:
                 return loginHandler.register(request);
 
+            case Actions.UPDATE_PROFILE:
+                return forLoggedInUser(userId -> loginHandler.updateProfile(userId, request));
+
             case Actions.GET_MY_WISH:
                 return forLoggedInUser(wishHandler::getMyWishes);
 

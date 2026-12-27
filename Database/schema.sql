@@ -4,6 +4,7 @@ CREATE TABLE USERS (
     name VARCHAR(100) NOT NULL,
     password VARCHAR(255) NOT NULL,
     birth_date DATE,
+    status INT DEFAULT 0 NOT NULL,
     PRIMARY KEY (user_id)
 );
 
@@ -76,7 +77,6 @@ CREATE TABLE CONTRIBUTION (
 CREATE TABLE PURCHASE (
     wish_id INT NOT NULL,
     completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    video_url VARCHAR(500),
     PRIMARY KEY (wish_id),
     FOREIGN KEY (wish_id) REFERENCES WISH (wish_id)
 );
@@ -100,7 +100,6 @@ CREATE TABLE NOTIFICATION (
 CREATE TABLE CHAT_ROOM (
     room_id INT NOT NULL GENERATED ALWAYS AS IDENTITY (START WITH 1, INCREMENT BY 1),
     room_type VARCHAR(50) NOT NULL,
-    log_file_path VARCHAR(500),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     wish_id INT UNIQUE,
     PRIMARY KEY (room_id),
@@ -111,6 +110,7 @@ CREATE TABLE CHAT_ROOM (
 CREATE TABLE CHAT_PARTICIPANT (
     room_id INT NOT NULL,
     user_id INT NOT NULL,
+    last_read_message_id INT DEFAULT 0 NOT NULL,
     PRIMARY KEY (room_id, user_id),
     FOREIGN KEY (room_id) REFERENCES CHAT_ROOM (room_id),
     FOREIGN KEY (user_id) REFERENCES USERS (user_id)

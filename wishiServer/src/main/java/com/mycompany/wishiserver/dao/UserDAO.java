@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,8 +30,14 @@ public class UserDAO {
             = "SELECT user_id, name, birth_date, status FROM USERS WHERE name = ? AND password = ?";
     private static final String CHECK_USERNAME_QUERY
             = "SELECT 1 FROM USERS WHERE LOWER(name) = LOWER(?)";
+    private static final String CHECK_USERNAME_EXCLUDING_SELF_QUERY
+            = "SELECT 1 FROM USERS WHERE LOWER(name) = LOWER(?) AND user_id <> ?";
     private static final String INSERT_USER_QUERY
             = "INSERT INTO USERS (name, password, birth_date, status) VALUES (?, ?, ?, ?)";
+    private static final String UPDATE_PROFILE_QUERY
+            = "UPDATE USERS SET name = ?, birth_date = ? WHERE user_id = ?";
+    private static final String SELECT_USER_BY_ID
+            = "SELECT user_id, name, birth_date, status FROM USERS WHERE user_id = ?";
     private static final String INSERT_WISH_LIST_QUERY
             = "INSERT INTO WISH_LIST (name, description, user_id) VALUES (?, ?, ?)";
     private static final String UPDATE_STATUS_QUERY
@@ -149,6 +156,64 @@ public class UserDAO {
             ps.setString(1, name);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next();
+            }
+        }
+    }
+
+    private boolean usernameExistsForOtherUser(Connection con, String name, int userId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(CHECK_USERNAME_EXCLUDING_SELF_QUERY)) {
+            ps.setString(1, name);
+            ps.setInt(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    public User updateProfile(int userId, String name, LocalDate birthDate) throws SQLException {
+        try (Connection con = DBConnection.getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                if (usernameExistsForOtherUser(con, name, userId)) {
+                    con.rollback();
+                    ServerLogger.log("DB", "Profile update rejected (duplicate username): " + name);
+                    return null;
+                }
+
+                try (PreparedStatement ps = con.prepareStatement(UPDATE_PROFILE_QUERY)) {
+                    ps.setString(1, name);
+                    if (birthDate != null) {
+                        ps.setDate(2, Date.valueOf(birthDate));
+                    } else {
+                        ps.setNull(2, Types.DATE);
+                    }
+                    ps.setInt(3, userId);
+                    if (ps.executeUpdate() == 0) {
+                        throw new SQLException("User not found for profile update.");
+                    }
+                }
+
+                User updatedUser = findUserById(con, userId);
+                con.commit();
+                ServerLogger.log("DB", "User #" + userId + " updated profile (name=" + name + ")");
+                return updatedUser;
+            } catch (SQLException ex) {
+                con.rollback();
+                throw ex;
+            } finally {
+                con.setAutoCommit(true);
+            }
+        }
+    }
+
+    private User findUserById(Connection con, int userId) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(SELECT_USER_BY_ID)) {
+            ps.setInt(1, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("User not found: #" + userId);
+                }
+                return mapUser(rs);
             }
         }
     }
