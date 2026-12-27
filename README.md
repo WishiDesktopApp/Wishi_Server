@@ -2,6 +2,11 @@
 
 Backend TCP socket server, JavaFX admin console, and Apache Derby persistence layer for **Wishi**, a collaborative gift-wishlist and real-time social messaging platform.
 
+## Team Members
+- **Hesham Hatem Hassan**
+- **Mohamed Ahmed Mohamed Afefe**
+- **Buthaina Mahmoud Elbanna**
+
 ---
 
 ## Tech Stack & Dependencies
@@ -29,6 +34,7 @@ Wishi_Server/
         │   ├── module-info.java
         │   └── com/mycompany/wishiserver/
         │       ├── App.java             # JavaFX admin app entry point & shutdown cleanup
+        │       ├── Launcher.java        # Non-Application entry point for shaded JAR execution
         │       ├── controller/          # Admin UI controllers & table/list cells
         │       ├── dao/                 # JDBC Data Access Objects
         │       ├── database/            # DBConnection (Derby JDBC config)
@@ -109,15 +115,40 @@ Wishi_Server/
 
 ---
 
-## Running the Server
+## How to Run the Project
 
-1. Ensure Apache Derby is running on `localhost:1527` with the `wishi` database initialized.
-2. Launch the server application:
+### Prerequisites
+- **Java JDK / JRE 11+** (tested with OpenJDK 21)
+- **Maven** (only if building or running from source)
+- **Apache Derby Network Server** running on `localhost:1527` with the `wishi` database initialized (`root` / `root`) via [Database/schema.sql](Database/schema.sql)
 
-```bash
-cd wishiServer
-mvn clean javafx:run
-```
+---
 
-3. Click **Start Server** (if stopped) in the admin dashboard and note the displayed **`IP:5005`** endpoint so `wishiClient` instances on the same machine or LAN can connect.
-   - **LAN note:** Make sure inbound TCP traffic on port **`5005`** is allowed through your OS firewall if clients connect from other devices.
+### Option 1 — Run from a Release `.jar`
+1. Download the `.jar` matching your OS (e.g., `wishiServer_linux.jar` for Linux or `wishiServer_win.jar` for Windows).
+2. Ensure Apache Derby Network Server is running on `localhost:1527`.
+3. Run:
+   ```bash
+   java -jar wishiServer_linux.jar
+   ```
+   *(On Windows, use `java -jar wishiServer_win.jar` or double-click the `.jar` if associated with Java.)*
+4. Click **Start Server** (if stopped) in the admin dashboard and note the displayed **`IP:5005`** endpoint so `wishiClient` instances on the same machine or LAN can connect.
+   - **LAN / Firewall note:** Make sure inbound TCP traffic on port **`5005`** is allowed through your OS firewall if clients connect from other devices.
+
+---
+
+### Option 2 — Build & Run from Source (Maven)
+1. Run directly with Maven:
+   ```bash
+   cd wishiServer
+   mvn clean javafx:run
+   ```
+2. Or package a standalone shaded `.jar` for your current OS (Linux or Windows):
+   ```bash
+   cd wishiServer
+   mvn clean package
+   ```
+   This outputs `wishiServer/target/wishiServer-1.0-SNAPSHOT.jar` (configured via `Launcher.java` and `maven-shade-plugin`), which can be launched with:
+   ```bash
+   java -jar target/wishiServer-1.0-SNAPSHOT.jar
+   ```
