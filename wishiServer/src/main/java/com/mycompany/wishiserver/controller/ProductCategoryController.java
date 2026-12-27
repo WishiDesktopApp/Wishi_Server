@@ -130,7 +130,7 @@ public class ProductCategoryController {
 
     private void updateServerUI() {
         ClientsStatusController.updateServerHeaderUI(headerServerStatusLabel, daemonStatusLabel, endpointLabel,
-                stopServerGracefullyButton);
+                headerEndpointLabel, stopServerGracefullyButton);
     }
 
     private void loadItems() {
